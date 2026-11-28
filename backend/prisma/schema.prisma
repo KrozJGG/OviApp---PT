@@ -63,6 +63,7 @@ enum MotivoBaja {
 
 enum TipoEvento {
   ENCASTE
+  PARTO
   ESQUILA
   ATENCION_SANITARIA
   OTRO
@@ -119,6 +120,30 @@ enum EstadoAlerta {
   @@map("estado_alerta")
 }
 
+enum TipoEncaste {
+  MONTA_NATURAL
+  INSEMINACION
+
+  @@map("tipo_encaste")
+}
+
+enum EstadoCicloReproductivo {
+  PROGRAMADO
+  ACTIVO
+  FINALIZADO
+  CANCELADO
+
+  @@map("estado_ciclo_reproductivo")
+}
+
+enum VigorCria {
+  EXCELENTE
+  BUENO
+  DEBIL
+
+  @@map("vigor_cria")
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Entidades
 // ─────────────────────────────────────────────────────────────────────────────
@@ -136,8 +161,9 @@ model Predio {
   eventos           Evento[]
   tareas            Tarea[]
   dispositivosEdge  DispositivoEdge[]
-  eventosVigilancia EventoVigilancia[]
-  alertas           Alerta[]
+  eventosVigilancia   EventoVigilancia[]
+  alertas             Alerta[]
+  ciclosReproductivos CicloReproductivo[]
 
   @@map("predio")
 }
@@ -166,8 +192,11 @@ model Usuario {
   eventosCreados       Evento[]              @relation("EventoCreador")
   tareasCreadas        Tarea[]               @relation("TareaCreador")
   tareasCompletadas    Tarea[]               @relation("TareaCompletadaPor")
-  tareasAsignadas      TareaUsuario[]
-  alertasRevisadas     Alerta[]              @relation("AlertaRevisadaPor")
+  tareasAsignadas          TareaUsuario[]
+  alertasRevisadas         Alerta[]            @relation("AlertaRevisadaPor")
+  ciclosCreados            CicloReproductivo[] @relation("CicloCreador")
+  ciclosEncasteConfirmados CicloReproductivo[] @relation("CicloConfirmadorEncaste")
+  ciclosPartoRegistrados   CicloReproductivo[] @relation("CicloRegistradorParto")
 
   @@index([idPredio, estado])
   @@map("usuario")
@@ -230,8 +259,11 @@ model Animal {
   predio       Predio            @relation(fields: [idPredio], references: [id])
   registrador  Usuario           @relation("AnimalRegistrador", fields: [idRegistrador], references: [id])
   bitacora     BitacoraEntrada[]
-  eventos      EventoAnimal[]
-  tareas       TareaAnimal[]
+  eventos             EventoAnimal[]
+  tareas              TareaAnimal[]
+  ciclosComoMadre     CicloReproductivo[] @relation("CiclosMadre")
+  ciclosComoPadre     CicloReproductivo[] @relation("CiclosPadre")
+  nacimientosComoCria CriaParto[]         @relation("CriaNacimiento")
 
   @@unique([idPredio, numeroOreja], map: "uq_animal_oreja")
   @@index([idPredio, estado])
@@ -284,6 +316,8 @@ model Evento {
   creador          Usuario           @relation("EventoCreador", fields: [idCreador], references: [id])
   animales         EventoAnimal[]
   entradasBitacora BitacoraEntrada[]
+  ciclosEncaste    CicloReproductivo[] @relation("CicloEventoEncaste")
+  ciclosParto      CicloReproductivo[] @relation("CicloEventoParto")
 
   @@index([idPredio, fechaInicio])
   @@index([idPredio, estado])
@@ -429,4 +463,64 @@ model Alerta {
   @@index([idPredio, estado])
   @@index([idDispositivoEdge, tipo, estado])
   @@map("alerta")
+}
+
+/// Ciclo reproductivo ovino: vincula encaste (realizado o programado), seguimiento
+/// gestacional (150 dias referenciales) y registro de parto con alta de crias.
+model CicloReproductivo {
+  id                   String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idPredio             String                  @map("id_predio") @db.Uuid
+  idMadre              String                  @map("id_madre") @db.Uuid
+  idPadre              String?                 @map("id_padre") @db.Uuid
+  idCreador            String                  @map("id_creador") @db.Uuid
+  tipoEncaste          TipoEncaste             @map("tipo_encaste")
+  fechaEncaste         DateTime                @map("fecha_encaste") @db.Timestamptz(6)
+  /// Fecha teorica referencial (+150 dias desde fechaEncaste).
+  fechaPartoEstimada   DateTime                @map("fecha_parto_estimada") @db.Date
+  estado               EstadoCicloReproductivo @default(ACTIVO)
+  observaciones        String?
+  idEventoEncaste      String?                 @map("id_evento_encaste") @db.Uuid
+  idEventoParto        String?                 @map("id_evento_parto") @db.Uuid
+  encasteConfirmadoEn  DateTime?               @map("encaste_confirmado_en") @db.Timestamptz(6)
+  idConfirmadorEncaste String?                 @map("id_confirmador_encaste") @db.Uuid
+  fechaParto           DateTime?               @map("fecha_parto") @db.Timestamptz(6)
+  diasGestacion        Int?                    @map("dias_gestacion")
+  observacionesParto   String?                 @map("observaciones_parto")
+  idRegistradorParto   String?                 @map("id_registrador_parto") @db.Uuid
+  motivoCancelacion    String?                 @map("motivo_cancelacion")
+  canceladoEn          DateTime?               @map("cancelado_en") @db.Timestamptz(6)
+  createdAt            DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  predio             Predio      @relation(fields: [idPredio], references: [id])
+  madre              Animal      @relation("CiclosMadre", fields: [idMadre], references: [id], onDelete: Cascade)
+  padre              Animal?     @relation("CiclosPadre", fields: [idPadre], references: [id], onDelete: SetNull)
+  creador            Usuario     @relation("CicloCreador", fields: [idCreador], references: [id])
+  confirmadorEncaste Usuario?    @relation("CicloConfirmadorEncaste", fields: [idConfirmadorEncaste], references: [id])
+  registradorParto   Usuario?    @relation("CicloRegistradorParto", fields: [idRegistradorParto], references: [id])
+  eventoEncaste      Evento?     @relation("CicloEventoEncaste", fields: [idEventoEncaste], references: [id], onDelete: SetNull)
+  eventoParto        Evento?     @relation("CicloEventoParto", fields: [idEventoParto], references: [id], onDelete: SetNull)
+  crias              CriaParto[]
+
+  @@index([idPredio, estado])
+  @@index([idPredio, idMadre, estado])
+  @@index([idPredio, fechaPartoEstimada])
+  @@map("ciclo_reproductivo")
+}
+
+model CriaParto {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idCiclo     String    @map("id_ciclo") @db.Uuid
+  idAnimal    String    @map("id_animal") @db.Uuid
+  orden       Int
+  pesoNacerKg Decimal?  @map("peso_nacer_kg") @db.Decimal(6, 2)
+  vigor       VigorCria
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  ciclo  CicloReproductivo @relation(fields: [idCiclo], references: [id], onDelete: Cascade)
+  animal Animal            @relation("CriaNacimiento", fields: [idAnimal], references: [id], onDelete: Cascade)
+
+  @@unique([idCiclo, idAnimal], map: "uq_cria_parto_animal")
+  @@index([idCiclo])
+  @@map("cria_parto")
 }

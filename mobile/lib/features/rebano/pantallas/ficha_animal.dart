@@ -154,6 +154,28 @@ class _Contenido extends ConsumerWidget {
           ),
         ],
 
+        // Ciclo reproductivo vigente (visitable directamente desde la ficha).
+        if (ficha.ciclosReproductivosActivos.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          OviTarjeta(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                OviEncabezadoSeccion(
+                  titulo: ficha.ciclosReproductivosActivos.length == 1
+                      ? 'Ciclo reproductivo'
+                      : 'Ciclos reproductivos (${ficha.ciclosReproductivosActivos.length})',
+                ),
+                for (var i = 0; i < ficha.ciclosReproductivosActivos.length; i += 1) ...[
+                  _FilaCicloFicha(ciclo: ficha.ciclosReproductivosActivos[i]),
+                  if (i < ficha.ciclosReproductivosActivos.length - 1)
+                    const Divider(height: 16),
+                ],
+              ],
+            ),
+          ),
+        ],
+
         const SizedBox(height: 14),
         OviTarjeta(
           child: Column(
@@ -193,6 +215,69 @@ class _Contenido extends ConsumerWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _FilaCicloFicha extends StatelessWidget {
+  const _FilaCicloFicha({required this.ciclo});
+
+  final CicloReproductivoResumen ciclo;
+
+  @override
+  Widget build(BuildContext context) {
+    final texto = Theme.of(context).textTheme;
+    final esMadre = ciclo.rolAnimal == 'MADRE';
+    final detallePareja = ciclo.parejaOreja != null
+        ? (esMadre ? 'Carnero #${ciclo.parejaOreja}' : 'Hembra #${ciclo.parejaOreja}')
+        : Etiquetas.tipoEncaste(ciclo.tipoEncaste);
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () => context.goNamed(
+        Rutas.ciclosActivos,
+        queryParameters: {'cicloId': ciclo.id},
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      OviChip(
+                        texto: ciclo.estaProgramado
+                            ? 'Encaste programado'
+                            : 'Día ${ciclo.diasTranscurridos} / 150',
+                        tono: ciclo.estaProgramado
+                            ? TonoChip.info
+                            : (ciclo.diasTranscurridos >= 143
+                                ? TonoChip.advertencia
+                                : TonoChip.exito),
+                      ),
+                      Text(detallePareja, style: texto.titleSmall),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    ciclo.estaProgramado
+                        ? 'Fecha programada: ${Fmt.fecha(ciclo.fechaEncaste)}'
+                        : 'Encaste: ${Fmt.diaMes(ciclo.fechaEncaste)} · Ref. parto: ${Fmt.diaMes(ciclo.fechaPartoEstimada)}',
+                    style: texto.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: OviColores.textoSecundario),
+          ],
+        ),
+      ),
     );
   }
 }

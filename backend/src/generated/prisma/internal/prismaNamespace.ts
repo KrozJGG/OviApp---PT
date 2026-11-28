@@ -410,7 +410,9 @@ export const ModelName = {
   TareaAnimal: 'TareaAnimal',
   DispositivoEdge: 'DispositivoEdge',
   EventoVigilancia: 'EventoVigilancia',
-  Alerta: 'Alerta'
+  Alerta: 'Alerta',
+  CicloReproductivo: 'CicloReproductivo',
+  CriaParto: 'CriaParto'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -426,7 +428,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "predio" | "usuario" | "dispositivoUsuario" | "refreshToken" | "animal" | "bitacoraEntrada" | "evento" | "eventoAnimal" | "tarea" | "tareaUsuario" | "tareaAnimal" | "dispositivoEdge" | "eventoVigilancia" | "alerta"
+    modelProps: "predio" | "usuario" | "dispositivoUsuario" | "refreshToken" | "animal" | "bitacoraEntrada" | "evento" | "eventoAnimal" | "tarea" | "tareaUsuario" | "tareaAnimal" | "dispositivoEdge" | "eventoVigilancia" | "alerta" | "cicloReproductivo" | "criaParto"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1466,6 +1468,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CicloReproductivo: {
+      payload: Prisma.$CicloReproductivoPayload<ExtArgs>
+      fields: Prisma.CicloReproductivoFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CicloReproductivoFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CicloReproductivoPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CicloReproductivoFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CicloReproductivoPayload>
+        }
+        findFirst: {
+          args: Prisma.CicloReproductivoFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CicloReproductivoPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CicloReproductivoFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CicloReproductivoPayload>
+        }
+        findMany: {
+          args: Prisma.CicloReproductivoFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CicloReproductivoPayload>[]
+        }
+        create: {
+          args: Prisma.CicloReproductivoCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CicloReproductivoPayload>
+        }
+        createMany: {
+          args: Prisma.CicloReproductivoCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CicloReproductivoCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CicloReproductivoPayload>[]
+        }
+        delete: {
+          args: Prisma.CicloReproductivoDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CicloReproductivoPayload>
+        }
+        update: {
+          args: Prisma.CicloReproductivoUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CicloReproductivoPayload>
+        }
+        deleteMany: {
+          args: Prisma.CicloReproductivoDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CicloReproductivoUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CicloReproductivoUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CicloReproductivoPayload>[]
+        }
+        upsert: {
+          args: Prisma.CicloReproductivoUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CicloReproductivoPayload>
+        }
+        aggregate: {
+          args: Prisma.CicloReproductivoAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCicloReproductivo>
+        }
+        groupBy: {
+          args: Prisma.CicloReproductivoGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CicloReproductivoGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CicloReproductivoCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CicloReproductivoCountAggregateOutputType> | number
+        }
+      }
+    }
+    CriaParto: {
+      payload: Prisma.$CriaPartoPayload<ExtArgs>
+      fields: Prisma.CriaPartoFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CriaPartoFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CriaPartoPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CriaPartoFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CriaPartoPayload>
+        }
+        findFirst: {
+          args: Prisma.CriaPartoFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CriaPartoPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CriaPartoFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CriaPartoPayload>
+        }
+        findMany: {
+          args: Prisma.CriaPartoFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CriaPartoPayload>[]
+        }
+        create: {
+          args: Prisma.CriaPartoCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CriaPartoPayload>
+        }
+        createMany: {
+          args: Prisma.CriaPartoCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CriaPartoCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CriaPartoPayload>[]
+        }
+        delete: {
+          args: Prisma.CriaPartoDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CriaPartoPayload>
+        }
+        update: {
+          args: Prisma.CriaPartoUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CriaPartoPayload>
+        }
+        deleteMany: {
+          args: Prisma.CriaPartoDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CriaPartoUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CriaPartoUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CriaPartoPayload>[]
+        }
+        upsert: {
+          args: Prisma.CriaPartoUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CriaPartoPayload>
+        }
+        aggregate: {
+          args: Prisma.CriaPartoAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCriaParto>
+        }
+        groupBy: {
+          args: Prisma.CriaPartoGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CriaPartoGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CriaPartoCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CriaPartoCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1705,6 +1855,47 @@ export const AlertaScalarFieldEnum = {
 } as const
 
 export type AlertaScalarFieldEnum = (typeof AlertaScalarFieldEnum)[keyof typeof AlertaScalarFieldEnum]
+
+
+export const CicloReproductivoScalarFieldEnum = {
+  id: 'id',
+  idPredio: 'idPredio',
+  idMadre: 'idMadre',
+  idPadre: 'idPadre',
+  idCreador: 'idCreador',
+  tipoEncaste: 'tipoEncaste',
+  fechaEncaste: 'fechaEncaste',
+  fechaPartoEstimada: 'fechaPartoEstimada',
+  estado: 'estado',
+  observaciones: 'observaciones',
+  idEventoEncaste: 'idEventoEncaste',
+  idEventoParto: 'idEventoParto',
+  encasteConfirmadoEn: 'encasteConfirmadoEn',
+  idConfirmadorEncaste: 'idConfirmadorEncaste',
+  fechaParto: 'fechaParto',
+  diasGestacion: 'diasGestacion',
+  observacionesParto: 'observacionesParto',
+  idRegistradorParto: 'idRegistradorParto',
+  motivoCancelacion: 'motivoCancelacion',
+  canceladoEn: 'canceladoEn',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CicloReproductivoScalarFieldEnum = (typeof CicloReproductivoScalarFieldEnum)[keyof typeof CicloReproductivoScalarFieldEnum]
+
+
+export const CriaPartoScalarFieldEnum = {
+  id: 'id',
+  idCiclo: 'idCiclo',
+  idAnimal: 'idAnimal',
+  orden: 'orden',
+  pesoNacerKg: 'pesoNacerKg',
+  vigor: 'vigor',
+  createdAt: 'createdAt'
+} as const
+
+export type CriaPartoScalarFieldEnum = (typeof CriaPartoScalarFieldEnum)[keyof typeof CriaPartoScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2014,6 +2205,48 @@ export type ListEnumEstadoAlertaFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
+ * Reference to a field of type 'TipoEncaste'
+ */
+export type EnumTipoEncasteFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TipoEncaste'>
+    
+
+
+/**
+ * Reference to a field of type 'TipoEncaste[]'
+ */
+export type ListEnumTipoEncasteFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TipoEncaste[]'>
+    
+
+
+/**
+ * Reference to a field of type 'EstadoCicloReproductivo'
+ */
+export type EnumEstadoCicloReproductivoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EstadoCicloReproductivo'>
+    
+
+
+/**
+ * Reference to a field of type 'EstadoCicloReproductivo[]'
+ */
+export type ListEnumEstadoCicloReproductivoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EstadoCicloReproductivo[]'>
+    
+
+
+/**
+ * Reference to a field of type 'VigorCria'
+ */
+export type EnumVigorCriaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VigorCria'>
+    
+
+
+/**
+ * Reference to a field of type 'VigorCria[]'
+ */
+export type ListEnumVigorCriaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VigorCria[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -2191,6 +2424,8 @@ export type GlobalOmitConfig = {
   dispositivoEdge?: Prisma.DispositivoEdgeOmit
   eventoVigilancia?: Prisma.EventoVigilanciaOmit
   alerta?: Prisma.AlertaOmit
+  cicloReproductivo?: Prisma.CicloReproductivoOmit
+  criaParto?: Prisma.CriaPartoOmit
 }
 
 /* Types for Logging */

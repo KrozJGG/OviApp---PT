@@ -97,10 +97,24 @@ abstract final class Fmt {
 abstract final class Etiquetas {
   static String tipoEvento(String tipo) => switch (tipo) {
         'ENCASTE' => 'Encaste',
+        'PARTO' => 'Parto',
         'ESQUILA' => 'Esquila',
         'ATENCION_SANITARIA' => 'Atención sanitaria',
         'OTRO' => 'Otro',
         _ => tipo,
+      };
+
+  static String tipoEncaste(String tipo) => switch (tipo) {
+        'MONTA_NATURAL' => 'Monta natural',
+        'INSEMINACION' => 'Inseminación',
+        _ => tipo,
+      };
+
+  static String vigorCria(String vigor) => switch (vigor) {
+        'EXCELENTE' => 'Excelente',
+        'BUENO' => 'Bueno',
+        'DEBIL' => 'Débil',
+        _ => vigor,
       };
 
   static String sexo(String sexo) => sexo == 'HEMBRA' ? 'Hembra' : 'Macho';

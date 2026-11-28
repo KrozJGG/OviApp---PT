@@ -18,6 +18,7 @@ import { enrutadorBitacora } from './modules/bitacora/bitacora.rutas';
 import { enrutadorEventos } from './modules/eventos/eventos.rutas';
 import { enrutadorDispositivosPush } from './modules/notificaciones/dispositivos.rutas';
 import { enrutadorReportes } from './modules/reportes/reportes.rutas';
+import { enrutadorReproduccion } from './modules/reproduccion/reproduccion.rutas';
 import { enrutadorStreaming } from './modules/streaming/streaming.rutas';
 import { enrutadorTareas } from './modules/tareas/tareas.rutas';
 import { enrutadorUsuarios } from './modules/usuarios/usuarios.rutas';
@@ -83,6 +84,9 @@ export function crearApp(): Express {
 
   // Modulo 8 - Reportes y paneles de informacion (RF23, RF24)
   api.use('/reportes', enrutadorReportes);
+
+  // Modulo de Gestion del Ciclo Reproductivo Ovino
+  api.use('/reproduccion', enrutadorReproduccion);
 
   app.use(PREFIJO_API, api);
 

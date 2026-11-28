@@ -66,6 +66,7 @@ export async function limpiarBd(): Promise<void> {
   evaluadorAlertasService.reiniciarEstado();
   await prisma.$executeRawUnsafe(`
     TRUNCATE TABLE
+      "cria_parto", "ciclo_reproductivo",
       "alerta", "evento_vigilancia", "bitacora_entrada", "evento_animal", "tarea_animal", "tarea_usuario",
       "evento", "tarea", "animal", "dispositivo_edge",
       "dispositivo_usuario", "refresh_token", "usuario", "predio"
@@ -204,6 +205,8 @@ export async function crearAnimal(args: {
   idPredio: string;
   idRegistrador: string;
   numeroOreja: string;
+  sexo?: 'MACHO' | 'HEMBRA';
+  raza?: string;
   estado?: 'ACTIVO' | 'INACTIVO';
 }) {
   return prisma.animal.create({
@@ -211,8 +214,8 @@ export async function crearAnimal(args: {
       idPredio: args.idPredio,
       idRegistrador: args.idRegistrador,
       numeroOreja: args.numeroOreja,
-      sexo: 'HEMBRA',
-      raza: 'Corriedale',
+      sexo: args.sexo ?? 'HEMBRA',
+      raza: args.raza ?? 'Corriedale',
       pesoKg: 42,
       ...(args.estado === 'INACTIVO'
         ? { estado: 'INACTIVO' as const, motivoBaja: 'VENTA' as const, fechaBaja: new Date('2026-01-15T00:00:00.000Z') }

@@ -85,32 +85,77 @@ class PantallaInicio extends ConsumerWidget {
               OviAsync<ResumenInicio>(
                 valor: resumen,
                 alReintentar: () => ref.invalidate(resumenInicioProvider),
-                enDatos: (r) => OviTarjeta(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const OviEncabezadoSeccion(titulo: 'Resumen de hoy'),
-                      Row(
+                enDatos: (r) => Column(
+                  children: [
+                    OviTarjeta(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: OviMetrica(
-                              valor: '${r.animalesActivos}',
-                              etiqueta: 'Animales\nactivos',
-                              alTocar: () => context.goNamed(Rutas.rebano),
-                            ),
-                          ),
-                          Expanded(
-                            child: OviMetrica(
-                              valor: '${r.tareasHoy}',
-                              etiqueta: 'Tareas\nhoy',
-                              color: OviColores.exito,
-                              alTocar: () => context.goNamed(Rutas.tareas),
-                            ),
+                          const OviEncabezadoSeccion(titulo: 'Resumen de hoy'),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OviMetrica(
+                                  valor: '${r.animalesActivos}',
+                                  etiqueta: 'Animales\nactivos',
+                                  alTocar: () => context.goNamed(Rutas.rebano),
+                                ),
+                              ),
+                              Expanded(
+                                child: OviMetrica(
+                                  valor: '${r.tareasHoy}',
+                                  etiqueta: 'Tareas\nhoy',
+                                  color: OviColores.exito,
+                                  alTocar: () => context.goNamed(Rutas.tareas),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 12),
+                    OviTarjeta(
+                      alTocar: () => context.goNamed(Rutas.reproduccion),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: OviColores.superficieSecundaria,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(
+                              Icons.favorite_outline_rounded,
+                              color: OviColores.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Ciclo reproductivo', style: texto.titleSmall),
+                                const SizedBox(height: 2),
+                                Text(
+                                  r.gestacionesActivas == 0
+                                      ? 'Registrar encastes, partos y seguimiento'
+                                      : '${r.gestacionesActivas} gestación${r.gestacionesActivas == 1 ? '' : 'es'} activa${r.gestacionesActivas == 1 ? '' : 's'}'
+                                          '${r.partosProximos7Dias > 0 ? ' · ${r.partosProximos7Dias} parto${r.partosProximos7Dias == 1 ? '' : 's'} en 7 d' : ''}',
+                                  style: texto.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: OviColores.textoSecundario,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 24),

@@ -17,6 +17,10 @@ import '../../features/mas/pantallas/mas.dart';
 import '../../features/rebano/pantallas/ficha_animal.dart';
 import '../../features/rebano/pantallas/formulario_animal.dart';
 import '../../features/rebano/pantallas/rebano.dart';
+import '../../features/reproduccion/pantallas/ciclos_activos.dart';
+import '../../features/reproduccion/pantallas/registrar_encaste.dart';
+import '../../features/reproduccion/pantallas/registrar_parto.dart';
+import '../../features/reproduccion/pantallas/reproduccion.dart';
 import '../../features/reportes/pantallas/reportes.dart';
 import '../../features/tareas/pantallas/detalle_tarea.dart';
 import '../../features/tareas/pantallas/formulario_tarea.dart';
@@ -42,6 +46,11 @@ abstract final class Rutas {
   static const animalFicha = 'animalFicha';
   static const animalEditar = 'animalEditar';
   static const animalBitacora = 'animalBitacora';
+
+  static const reproduccion = 'reproduccion';
+  static const encasteNuevo = 'encasteNuevo';
+  static const ciclosActivos = 'ciclosActivos';
+  static const partoNuevo = 'partoNuevo';
 
   static const calendario = 'calendario';
   static const eventoNuevo = 'eventoNuevo';
@@ -132,6 +141,32 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'nuevo',
                     name: Rutas.animalNuevo,
                     builder: (_, _) => const PantallaFormularioAnimal(),
+                  ),
+                  GoRoute(
+                    path: 'reproduccion',
+                    name: Rutas.reproduccion,
+                    builder: (_, _) => const PantallaReproduccion(),
+                    routes: [
+                      GoRoute(
+                        path: 'encaste',
+                        name: Rutas.encasteNuevo,
+                        builder: (_, _) => const PantallaRegistrarEncaste(),
+                      ),
+                      GoRoute(
+                        path: 'activos',
+                        name: Rutas.ciclosActivos,
+                        builder: (_, e) => PantallaCiclosActivos(
+                          cicloIdInicial: e.uri.queryParameters['cicloId'],
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'parto',
+                        name: Rutas.partoNuevo,
+                        builder: (_, e) => PantallaRegistrarParto(
+                          cicloIdInicial: e.uri.queryParameters['cicloId'],
+                        ),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: ':id',

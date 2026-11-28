@@ -3,7 +3,7 @@ import type { AnimalModel } from '../../generated/prisma/models';
 import type { ContextoUsuario } from '../../shared/contexto';
 import { prisma, type TX } from '../../shared/db';
 import { ErrorConflicto, ErrorNoEncontrado, ErrorReglaNegocio } from '../../shared/errores';
-import { aFechaSolo, fechaLocalISO } from '../../shared/fechas';
+import { aFechaSolo, diferenciaDias, fechaLocalISO } from '../../shared/fechas';
 import { aSkipTake, paginar, type Paginado } from '../../shared/paginacion';
 import {
   registrarAlta,
@@ -82,9 +82,21 @@ export interface EntradaResumida {
   fecha: Date;
 }
 
+export interface CicloReproductivoResumen {
+  id: string;
+  estado: string;
+  rolAnimal: 'MADRE' | 'PADRE';
+  tipoEncaste: string;
+  fechaEncaste: Date;
+  fechaPartoEstimada: Date;
+  diasTranscurridos: number;
+  pareja: { id: string; numeroOreja: string } | null;
+}
+
 export interface FichaAnimal extends AnimalDto {
   registrador: { id: string; nombre: string };
   ultimasEntradas: EntradaResumida[];
+  ciclosReproductivosActivos: CicloReproductivoResumen[];
 }
 
 /** Cuantas entradas de bitacora se adjuntan a la ficha (RF_02, mockup 04). */
@@ -179,12 +191,34 @@ export async function obtenerFicha(ctx: ContextoUsuario, id: string): Promise<Fi
   });
   if (!animal) throw errorAnimalNoEncontrado();
 
-  const entradas = await prisma.bitacoraEntrada.findMany({
-    where: { idAnimal: animal.id },
-    orderBy: [{ fechaEvento: 'desc' }, { createdAt: 'desc' }],
-    take: ENTRADAS_EN_FICHA,
-    select: { id: true, tipo: true, titulo: true, descripcion: true, fechaEvento: true },
-  });
+  const [entradas, ciclosVigentes] = await Promise.all([
+    prisma.bitacoraEntrada.findMany({
+      where: { idAnimal: animal.id },
+      orderBy: [{ fechaEvento: 'desc' }, { createdAt: 'desc' }],
+      take: ENTRADAS_EN_FICHA,
+      select: { id: true, tipo: true, titulo: true, descripcion: true, fechaEvento: true },
+    }),
+    prisma.cicloReproductivo.findMany({
+      where: {
+        idPredio: ctx.idPredio,
+        estado: { in: ['ACTIVO', 'PROGRAMADO'] },
+        OR: [{ idMadre: animal.id }, { idPadre: animal.id }],
+      },
+      orderBy: [{ estado: 'asc' }, { fechaEncaste: 'asc' }],
+      select: {
+        id: true,
+        estado: true,
+        tipoEncaste: true,
+        fechaEncaste: true,
+        fechaPartoEstimada: true,
+        idMadre: true,
+        madre: { select: { id: true, numeroOreja: true } },
+        padre: { select: { id: true, numeroOreja: true } },
+      },
+    }),
+  ]);
+
+  const hoy = fechaLocalISO();
 
   return {
     ...aDto(animal),
@@ -196,6 +230,23 @@ export async function obtenerFicha(ctx: ContextoUsuario, id: string): Promise<Fi
       descripcion: e.descripcion,
       fecha: e.fechaEvento,
     })),
+    ciclosReproductivosActivos: ciclosVigentes.map((c) => {
+      const esMadre = c.idMadre === animal.id;
+      const diasTranscurridos =
+        c.estado === 'ACTIVO'
+          ? Math.max(0, diferenciaDias(fechaLocalISO(c.fechaEncaste), hoy))
+          : 0;
+      return {
+        id: c.id,
+        estado: c.estado,
+        rolAnimal: esMadre ? 'MADRE' : 'PADRE',
+        tipoEncaste: c.tipoEncaste,
+        fechaEncaste: c.fechaEncaste,
+        fechaPartoEstimada: c.fechaPartoEstimada,
+        diasTranscurridos,
+        pareja: esMadre ? c.padre : c.madre,
+      };
+    }),
   };
 }
 

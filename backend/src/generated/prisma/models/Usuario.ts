@@ -248,6 +248,9 @@ export type UsuarioWhereInput = {
   tareasCompletadas?: Prisma.TareaListRelationFilter
   tareasAsignadas?: Prisma.TareaUsuarioListRelationFilter
   alertasRevisadas?: Prisma.AlertaListRelationFilter
+  ciclosCreados?: Prisma.CicloReproductivoListRelationFilter
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoListRelationFilter
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoListRelationFilter
 }
 
 export type UsuarioOrderByWithRelationInput = {
@@ -273,6 +276,9 @@ export type UsuarioOrderByWithRelationInput = {
   tareasCompletadas?: Prisma.TareaOrderByRelationAggregateInput
   tareasAsignadas?: Prisma.TareaUsuarioOrderByRelationAggregateInput
   alertasRevisadas?: Prisma.AlertaOrderByRelationAggregateInput
+  ciclosCreados?: Prisma.CicloReproductivoOrderByRelationAggregateInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoOrderByRelationAggregateInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoOrderByRelationAggregateInput
 }
 
 export type UsuarioWhereUniqueInput = Prisma.AtLeast<{
@@ -301,6 +307,9 @@ export type UsuarioWhereUniqueInput = Prisma.AtLeast<{
   tareasCompletadas?: Prisma.TareaListRelationFilter
   tareasAsignadas?: Prisma.TareaUsuarioListRelationFilter
   alertasRevisadas?: Prisma.AlertaListRelationFilter
+  ciclosCreados?: Prisma.CicloReproductivoListRelationFilter
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoListRelationFilter
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoListRelationFilter
 }, "id" | "email">
 
 export type UsuarioOrderByWithAggregationInput = {
@@ -361,6 +370,9 @@ export type UsuarioCreateInput = {
   tareasCompletadas?: Prisma.TareaCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioUncheckedCreateInput = {
@@ -385,6 +397,9 @@ export type UsuarioUncheckedCreateInput = {
   tareasCompletadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaUncheckedCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioUpdateInput = {
@@ -409,6 +424,9 @@ export type UsuarioUpdateInput = {
   tareasCompletadas?: Prisma.TareaUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioUncheckedUpdateInput = {
@@ -433,6 +451,9 @@ export type UsuarioUncheckedUpdateInput = {
   tareasCompletadas?: Prisma.TareaUncheckedUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUncheckedUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioCreateManyInput = {
@@ -726,6 +747,52 @@ export type UsuarioUpdateOneWithoutAlertasRevisadasNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UsuarioUpdateToOneWithWhereWithoutAlertasRevisadasInput, Prisma.UsuarioUpdateWithoutAlertasRevisadasInput>, Prisma.UsuarioUncheckedUpdateWithoutAlertasRevisadasInput>
 }
 
+export type UsuarioCreateNestedOneWithoutCiclosCreadosInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutCiclosCreadosInput, Prisma.UsuarioUncheckedCreateWithoutCiclosCreadosInput>
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutCiclosCreadosInput
+  connect?: Prisma.UsuarioWhereUniqueInput
+}
+
+export type UsuarioCreateNestedOneWithoutCiclosEncasteConfirmadosInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutCiclosEncasteConfirmadosInput, Prisma.UsuarioUncheckedCreateWithoutCiclosEncasteConfirmadosInput>
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutCiclosEncasteConfirmadosInput
+  connect?: Prisma.UsuarioWhereUniqueInput
+}
+
+export type UsuarioCreateNestedOneWithoutCiclosPartoRegistradosInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutCiclosPartoRegistradosInput, Prisma.UsuarioUncheckedCreateWithoutCiclosPartoRegistradosInput>
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutCiclosPartoRegistradosInput
+  connect?: Prisma.UsuarioWhereUniqueInput
+}
+
+export type UsuarioUpdateOneRequiredWithoutCiclosCreadosNestedInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutCiclosCreadosInput, Prisma.UsuarioUncheckedCreateWithoutCiclosCreadosInput>
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutCiclosCreadosInput
+  upsert?: Prisma.UsuarioUpsertWithoutCiclosCreadosInput
+  connect?: Prisma.UsuarioWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsuarioUpdateToOneWithWhereWithoutCiclosCreadosInput, Prisma.UsuarioUpdateWithoutCiclosCreadosInput>, Prisma.UsuarioUncheckedUpdateWithoutCiclosCreadosInput>
+}
+
+export type UsuarioUpdateOneWithoutCiclosEncasteConfirmadosNestedInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutCiclosEncasteConfirmadosInput, Prisma.UsuarioUncheckedCreateWithoutCiclosEncasteConfirmadosInput>
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutCiclosEncasteConfirmadosInput
+  upsert?: Prisma.UsuarioUpsertWithoutCiclosEncasteConfirmadosInput
+  disconnect?: Prisma.UsuarioWhereInput | boolean
+  delete?: Prisma.UsuarioWhereInput | boolean
+  connect?: Prisma.UsuarioWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsuarioUpdateToOneWithWhereWithoutCiclosEncasteConfirmadosInput, Prisma.UsuarioUpdateWithoutCiclosEncasteConfirmadosInput>, Prisma.UsuarioUncheckedUpdateWithoutCiclosEncasteConfirmadosInput>
+}
+
+export type UsuarioUpdateOneWithoutCiclosPartoRegistradosNestedInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutCiclosPartoRegistradosInput, Prisma.UsuarioUncheckedCreateWithoutCiclosPartoRegistradosInput>
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutCiclosPartoRegistradosInput
+  upsert?: Prisma.UsuarioUpsertWithoutCiclosPartoRegistradosInput
+  disconnect?: Prisma.UsuarioWhereInput | boolean
+  delete?: Prisma.UsuarioWhereInput | boolean
+  connect?: Prisma.UsuarioWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsuarioUpdateToOneWithWhereWithoutCiclosPartoRegistradosInput, Prisma.UsuarioUpdateWithoutCiclosPartoRegistradosInput>, Prisma.UsuarioUncheckedUpdateWithoutCiclosPartoRegistradosInput>
+}
+
 export type UsuarioCreateWithoutPredioInput = {
   id?: string
   nombre: string
@@ -747,6 +814,9 @@ export type UsuarioCreateWithoutPredioInput = {
   tareasCompletadas?: Prisma.TareaCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioUncheckedCreateWithoutPredioInput = {
@@ -770,6 +840,9 @@ export type UsuarioUncheckedCreateWithoutPredioInput = {
   tareasCompletadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaUncheckedCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioCreateOrConnectWithoutPredioInput = {
@@ -837,6 +910,9 @@ export type UsuarioCreateWithoutDispositivosInput = {
   tareasCompletadas?: Prisma.TareaCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioUncheckedCreateWithoutDispositivosInput = {
@@ -860,6 +936,9 @@ export type UsuarioUncheckedCreateWithoutDispositivosInput = {
   tareasCompletadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaUncheckedCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioCreateOrConnectWithoutDispositivosInput = {
@@ -899,6 +978,9 @@ export type UsuarioUpdateWithoutDispositivosInput = {
   tareasCompletadas?: Prisma.TareaUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutDispositivosInput = {
@@ -922,6 +1004,9 @@ export type UsuarioUncheckedUpdateWithoutDispositivosInput = {
   tareasCompletadas?: Prisma.TareaUncheckedUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUncheckedUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioCreateWithoutRefreshTokensInput = {
@@ -945,6 +1030,9 @@ export type UsuarioCreateWithoutRefreshTokensInput = {
   tareasCompletadas?: Prisma.TareaCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioUncheckedCreateWithoutRefreshTokensInput = {
@@ -968,6 +1056,9 @@ export type UsuarioUncheckedCreateWithoutRefreshTokensInput = {
   tareasCompletadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaUncheckedCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioCreateOrConnectWithoutRefreshTokensInput = {
@@ -1007,6 +1098,9 @@ export type UsuarioUpdateWithoutRefreshTokensInput = {
   tareasCompletadas?: Prisma.TareaUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutRefreshTokensInput = {
@@ -1030,6 +1124,9 @@ export type UsuarioUncheckedUpdateWithoutRefreshTokensInput = {
   tareasCompletadas?: Prisma.TareaUncheckedUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUncheckedUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioCreateWithoutAnimalesRegistradosInput = {
@@ -1053,6 +1150,9 @@ export type UsuarioCreateWithoutAnimalesRegistradosInput = {
   tareasCompletadas?: Prisma.TareaCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioUncheckedCreateWithoutAnimalesRegistradosInput = {
@@ -1076,6 +1176,9 @@ export type UsuarioUncheckedCreateWithoutAnimalesRegistradosInput = {
   tareasCompletadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaUncheckedCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioCreateOrConnectWithoutAnimalesRegistradosInput = {
@@ -1115,6 +1218,9 @@ export type UsuarioUpdateWithoutAnimalesRegistradosInput = {
   tareasCompletadas?: Prisma.TareaUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutAnimalesRegistradosInput = {
@@ -1138,6 +1244,9 @@ export type UsuarioUncheckedUpdateWithoutAnimalesRegistradosInput = {
   tareasCompletadas?: Prisma.TareaUncheckedUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUncheckedUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioCreateWithoutEntradasBitacoraInput = {
@@ -1161,6 +1270,9 @@ export type UsuarioCreateWithoutEntradasBitacoraInput = {
   tareasCompletadas?: Prisma.TareaCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioUncheckedCreateWithoutEntradasBitacoraInput = {
@@ -1184,6 +1296,9 @@ export type UsuarioUncheckedCreateWithoutEntradasBitacoraInput = {
   tareasCompletadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaUncheckedCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioCreateOrConnectWithoutEntradasBitacoraInput = {
@@ -1223,6 +1338,9 @@ export type UsuarioUpdateWithoutEntradasBitacoraInput = {
   tareasCompletadas?: Prisma.TareaUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutEntradasBitacoraInput = {
@@ -1246,6 +1364,9 @@ export type UsuarioUncheckedUpdateWithoutEntradasBitacoraInput = {
   tareasCompletadas?: Prisma.TareaUncheckedUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUncheckedUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioCreateWithoutEventosCreadosInput = {
@@ -1269,6 +1390,9 @@ export type UsuarioCreateWithoutEventosCreadosInput = {
   tareasCompletadas?: Prisma.TareaCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioUncheckedCreateWithoutEventosCreadosInput = {
@@ -1292,6 +1416,9 @@ export type UsuarioUncheckedCreateWithoutEventosCreadosInput = {
   tareasCompletadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaUncheckedCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioCreateOrConnectWithoutEventosCreadosInput = {
@@ -1331,6 +1458,9 @@ export type UsuarioUpdateWithoutEventosCreadosInput = {
   tareasCompletadas?: Prisma.TareaUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutEventosCreadosInput = {
@@ -1354,6 +1484,9 @@ export type UsuarioUncheckedUpdateWithoutEventosCreadosInput = {
   tareasCompletadas?: Prisma.TareaUncheckedUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUncheckedUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioCreateWithoutTareasCreadasInput = {
@@ -1377,6 +1510,9 @@ export type UsuarioCreateWithoutTareasCreadasInput = {
   tareasCompletadas?: Prisma.TareaCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioUncheckedCreateWithoutTareasCreadasInput = {
@@ -1400,6 +1536,9 @@ export type UsuarioUncheckedCreateWithoutTareasCreadasInput = {
   tareasCompletadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaUncheckedCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioCreateOrConnectWithoutTareasCreadasInput = {
@@ -1428,6 +1567,9 @@ export type UsuarioCreateWithoutTareasCompletadasInput = {
   tareasCreadas?: Prisma.TareaCreateNestedManyWithoutCreadorInput
   tareasAsignadas?: Prisma.TareaUsuarioCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioUncheckedCreateWithoutTareasCompletadasInput = {
@@ -1451,6 +1593,9 @@ export type UsuarioUncheckedCreateWithoutTareasCompletadasInput = {
   tareasCreadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCreadorInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   alertasRevisadas?: Prisma.AlertaUncheckedCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioCreateOrConnectWithoutTareasCompletadasInput = {
@@ -1490,6 +1635,9 @@ export type UsuarioUpdateWithoutTareasCreadasInput = {
   tareasCompletadas?: Prisma.TareaUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutTareasCreadasInput = {
@@ -1513,6 +1661,9 @@ export type UsuarioUncheckedUpdateWithoutTareasCreadasInput = {
   tareasCompletadas?: Prisma.TareaUncheckedUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUncheckedUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioUpsertWithoutTareasCompletadasInput = {
@@ -1547,6 +1698,9 @@ export type UsuarioUpdateWithoutTareasCompletadasInput = {
   tareasCreadas?: Prisma.TareaUpdateManyWithoutCreadorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutTareasCompletadasInput = {
@@ -1570,6 +1724,9 @@ export type UsuarioUncheckedUpdateWithoutTareasCompletadasInput = {
   tareasCreadas?: Prisma.TareaUncheckedUpdateManyWithoutCreadorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUncheckedUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioCreateWithoutTareasAsignadasInput = {
@@ -1593,6 +1750,9 @@ export type UsuarioCreateWithoutTareasAsignadasInput = {
   tareasCreadas?: Prisma.TareaCreateNestedManyWithoutCreadorInput
   tareasCompletadas?: Prisma.TareaCreateNestedManyWithoutCompletadaPorInput
   alertasRevisadas?: Prisma.AlertaCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioUncheckedCreateWithoutTareasAsignadasInput = {
@@ -1616,6 +1776,9 @@ export type UsuarioUncheckedCreateWithoutTareasAsignadasInput = {
   tareasCreadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCreadorInput
   tareasCompletadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCompletadaPorInput
   alertasRevisadas?: Prisma.AlertaUncheckedCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioCreateOrConnectWithoutTareasAsignadasInput = {
@@ -1655,6 +1818,9 @@ export type UsuarioUpdateWithoutTareasAsignadasInput = {
   tareasCreadas?: Prisma.TareaUpdateManyWithoutCreadorNestedInput
   tareasCompletadas?: Prisma.TareaUpdateManyWithoutCompletadaPorNestedInput
   alertasRevisadas?: Prisma.AlertaUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutTareasAsignadasInput = {
@@ -1678,6 +1844,9 @@ export type UsuarioUncheckedUpdateWithoutTareasAsignadasInput = {
   tareasCreadas?: Prisma.TareaUncheckedUpdateManyWithoutCreadorNestedInput
   tareasCompletadas?: Prisma.TareaUncheckedUpdateManyWithoutCompletadaPorNestedInput
   alertasRevisadas?: Prisma.AlertaUncheckedUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioCreateWithoutAlertasRevisadasInput = {
@@ -1701,6 +1870,9 @@ export type UsuarioCreateWithoutAlertasRevisadasInput = {
   tareasCreadas?: Prisma.TareaCreateNestedManyWithoutCreadorInput
   tareasCompletadas?: Prisma.TareaCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioCreateNestedManyWithoutUsuarioInput
+  ciclosCreados?: Prisma.CicloReproductivoCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioUncheckedCreateWithoutAlertasRevisadasInput = {
@@ -1724,6 +1896,9 @@ export type UsuarioUncheckedCreateWithoutAlertasRevisadasInput = {
   tareasCreadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCreadorInput
   tareasCompletadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCompletadaPorInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutRegistradorPartoInput
 }
 
 export type UsuarioCreateOrConnectWithoutAlertasRevisadasInput = {
@@ -1763,6 +1938,9 @@ export type UsuarioUpdateWithoutAlertasRevisadasInput = {
   tareasCreadas?: Prisma.TareaUpdateManyWithoutCreadorNestedInput
   tareasCompletadas?: Prisma.TareaUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUpdateManyWithoutUsuarioNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutAlertasRevisadasInput = {
@@ -1786,6 +1964,369 @@ export type UsuarioUncheckedUpdateWithoutAlertasRevisadasInput = {
   tareasCreadas?: Prisma.TareaUncheckedUpdateManyWithoutCreadorNestedInput
   tareasCompletadas?: Prisma.TareaUncheckedUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutRegistradorPartoNestedInput
+}
+
+export type UsuarioCreateWithoutCiclosCreadosInput = {
+  id?: string
+  nombre: string
+  rut?: string | null
+  telefono?: string | null
+  email: string
+  fotoUrl?: string | null
+  passwordHash: string
+  rol?: $Enums.RolUsuario
+  estado?: $Enums.EstadoUsuario
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  predio: Prisma.PredioCreateNestedOneWithoutUsuariosInput
+  dispositivos?: Prisma.DispositivoUsuarioCreateNestedManyWithoutUsuarioInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUsuarioInput
+  animalesRegistrados?: Prisma.AnimalCreateNestedManyWithoutRegistradorInput
+  entradasBitacora?: Prisma.BitacoraEntradaCreateNestedManyWithoutUsuarioInput
+  eventosCreados?: Prisma.EventoCreateNestedManyWithoutCreadorInput
+  tareasCreadas?: Prisma.TareaCreateNestedManyWithoutCreadorInput
+  tareasCompletadas?: Prisma.TareaCreateNestedManyWithoutCompletadaPorInput
+  tareasAsignadas?: Prisma.TareaUsuarioCreateNestedManyWithoutUsuarioInput
+  alertasRevisadas?: Prisma.AlertaCreateNestedManyWithoutRevisadoPorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoCreateNestedManyWithoutRegistradorPartoInput
+}
+
+export type UsuarioUncheckedCreateWithoutCiclosCreadosInput = {
+  id?: string
+  idPredio: string
+  nombre: string
+  rut?: string | null
+  telefono?: string | null
+  email: string
+  fotoUrl?: string | null
+  passwordHash: string
+  rol?: $Enums.RolUsuario
+  estado?: $Enums.EstadoUsuario
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  dispositivos?: Prisma.DispositivoUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUsuarioInput
+  animalesRegistrados?: Prisma.AnimalUncheckedCreateNestedManyWithoutRegistradorInput
+  entradasBitacora?: Prisma.BitacoraEntradaUncheckedCreateNestedManyWithoutUsuarioInput
+  eventosCreados?: Prisma.EventoUncheckedCreateNestedManyWithoutCreadorInput
+  tareasCreadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCreadorInput
+  tareasCompletadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCompletadaPorInput
+  tareasAsignadas?: Prisma.TareaUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
+  alertasRevisadas?: Prisma.AlertaUncheckedCreateNestedManyWithoutRevisadoPorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutConfirmadorEncasteInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutRegistradorPartoInput
+}
+
+export type UsuarioCreateOrConnectWithoutCiclosCreadosInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutCiclosCreadosInput, Prisma.UsuarioUncheckedCreateWithoutCiclosCreadosInput>
+}
+
+export type UsuarioCreateWithoutCiclosEncasteConfirmadosInput = {
+  id?: string
+  nombre: string
+  rut?: string | null
+  telefono?: string | null
+  email: string
+  fotoUrl?: string | null
+  passwordHash: string
+  rol?: $Enums.RolUsuario
+  estado?: $Enums.EstadoUsuario
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  predio: Prisma.PredioCreateNestedOneWithoutUsuariosInput
+  dispositivos?: Prisma.DispositivoUsuarioCreateNestedManyWithoutUsuarioInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUsuarioInput
+  animalesRegistrados?: Prisma.AnimalCreateNestedManyWithoutRegistradorInput
+  entradasBitacora?: Prisma.BitacoraEntradaCreateNestedManyWithoutUsuarioInput
+  eventosCreados?: Prisma.EventoCreateNestedManyWithoutCreadorInput
+  tareasCreadas?: Prisma.TareaCreateNestedManyWithoutCreadorInput
+  tareasCompletadas?: Prisma.TareaCreateNestedManyWithoutCompletadaPorInput
+  tareasAsignadas?: Prisma.TareaUsuarioCreateNestedManyWithoutUsuarioInput
+  alertasRevisadas?: Prisma.AlertaCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoCreateNestedManyWithoutCreadorInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoCreateNestedManyWithoutRegistradorPartoInput
+}
+
+export type UsuarioUncheckedCreateWithoutCiclosEncasteConfirmadosInput = {
+  id?: string
+  idPredio: string
+  nombre: string
+  rut?: string | null
+  telefono?: string | null
+  email: string
+  fotoUrl?: string | null
+  passwordHash: string
+  rol?: $Enums.RolUsuario
+  estado?: $Enums.EstadoUsuario
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  dispositivos?: Prisma.DispositivoUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUsuarioInput
+  animalesRegistrados?: Prisma.AnimalUncheckedCreateNestedManyWithoutRegistradorInput
+  entradasBitacora?: Prisma.BitacoraEntradaUncheckedCreateNestedManyWithoutUsuarioInput
+  eventosCreados?: Prisma.EventoUncheckedCreateNestedManyWithoutCreadorInput
+  tareasCreadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCreadorInput
+  tareasCompletadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCompletadaPorInput
+  tareasAsignadas?: Prisma.TareaUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
+  alertasRevisadas?: Prisma.AlertaUncheckedCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutCreadorInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutRegistradorPartoInput
+}
+
+export type UsuarioCreateOrConnectWithoutCiclosEncasteConfirmadosInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutCiclosEncasteConfirmadosInput, Prisma.UsuarioUncheckedCreateWithoutCiclosEncasteConfirmadosInput>
+}
+
+export type UsuarioCreateWithoutCiclosPartoRegistradosInput = {
+  id?: string
+  nombre: string
+  rut?: string | null
+  telefono?: string | null
+  email: string
+  fotoUrl?: string | null
+  passwordHash: string
+  rol?: $Enums.RolUsuario
+  estado?: $Enums.EstadoUsuario
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  predio: Prisma.PredioCreateNestedOneWithoutUsuariosInput
+  dispositivos?: Prisma.DispositivoUsuarioCreateNestedManyWithoutUsuarioInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUsuarioInput
+  animalesRegistrados?: Prisma.AnimalCreateNestedManyWithoutRegistradorInput
+  entradasBitacora?: Prisma.BitacoraEntradaCreateNestedManyWithoutUsuarioInput
+  eventosCreados?: Prisma.EventoCreateNestedManyWithoutCreadorInput
+  tareasCreadas?: Prisma.TareaCreateNestedManyWithoutCreadorInput
+  tareasCompletadas?: Prisma.TareaCreateNestedManyWithoutCompletadaPorInput
+  tareasAsignadas?: Prisma.TareaUsuarioCreateNestedManyWithoutUsuarioInput
+  alertasRevisadas?: Prisma.AlertaCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoCreateNestedManyWithoutConfirmadorEncasteInput
+}
+
+export type UsuarioUncheckedCreateWithoutCiclosPartoRegistradosInput = {
+  id?: string
+  idPredio: string
+  nombre: string
+  rut?: string | null
+  telefono?: string | null
+  email: string
+  fotoUrl?: string | null
+  passwordHash: string
+  rol?: $Enums.RolUsuario
+  estado?: $Enums.EstadoUsuario
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  dispositivos?: Prisma.DispositivoUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUsuarioInput
+  animalesRegistrados?: Prisma.AnimalUncheckedCreateNestedManyWithoutRegistradorInput
+  entradasBitacora?: Prisma.BitacoraEntradaUncheckedCreateNestedManyWithoutUsuarioInput
+  eventosCreados?: Prisma.EventoUncheckedCreateNestedManyWithoutCreadorInput
+  tareasCreadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCreadorInput
+  tareasCompletadas?: Prisma.TareaUncheckedCreateNestedManyWithoutCompletadaPorInput
+  tareasAsignadas?: Prisma.TareaUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
+  alertasRevisadas?: Prisma.AlertaUncheckedCreateNestedManyWithoutRevisadoPorInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutCreadorInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutConfirmadorEncasteInput
+}
+
+export type UsuarioCreateOrConnectWithoutCiclosPartoRegistradosInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutCiclosPartoRegistradosInput, Prisma.UsuarioUncheckedCreateWithoutCiclosPartoRegistradosInput>
+}
+
+export type UsuarioUpsertWithoutCiclosCreadosInput = {
+  update: Prisma.XOR<Prisma.UsuarioUpdateWithoutCiclosCreadosInput, Prisma.UsuarioUncheckedUpdateWithoutCiclosCreadosInput>
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutCiclosCreadosInput, Prisma.UsuarioUncheckedCreateWithoutCiclosCreadosInput>
+  where?: Prisma.UsuarioWhereInput
+}
+
+export type UsuarioUpdateToOneWithWhereWithoutCiclosCreadosInput = {
+  where?: Prisma.UsuarioWhereInput
+  data: Prisma.XOR<Prisma.UsuarioUpdateWithoutCiclosCreadosInput, Prisma.UsuarioUncheckedUpdateWithoutCiclosCreadosInput>
+}
+
+export type UsuarioUpdateWithoutCiclosCreadosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  rut?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  fotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.EnumRolUsuarioFieldUpdateOperationsInput | $Enums.RolUsuario
+  estado?: Prisma.EnumEstadoUsuarioFieldUpdateOperationsInput | $Enums.EstadoUsuario
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  predio?: Prisma.PredioUpdateOneRequiredWithoutUsuariosNestedInput
+  dispositivos?: Prisma.DispositivoUsuarioUpdateManyWithoutUsuarioNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUsuarioNestedInput
+  animalesRegistrados?: Prisma.AnimalUpdateManyWithoutRegistradorNestedInput
+  entradasBitacora?: Prisma.BitacoraEntradaUpdateManyWithoutUsuarioNestedInput
+  eventosCreados?: Prisma.EventoUpdateManyWithoutCreadorNestedInput
+  tareasCreadas?: Prisma.TareaUpdateManyWithoutCreadorNestedInput
+  tareasCompletadas?: Prisma.TareaUpdateManyWithoutCompletadaPorNestedInput
+  tareasAsignadas?: Prisma.TareaUsuarioUpdateManyWithoutUsuarioNestedInput
+  alertasRevisadas?: Prisma.AlertaUpdateManyWithoutRevisadoPorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUpdateManyWithoutRegistradorPartoNestedInput
+}
+
+export type UsuarioUncheckedUpdateWithoutCiclosCreadosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  idPredio?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  rut?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  fotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.EnumRolUsuarioFieldUpdateOperationsInput | $Enums.RolUsuario
+  estado?: Prisma.EnumEstadoUsuarioFieldUpdateOperationsInput | $Enums.EstadoUsuario
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dispositivos?: Prisma.DispositivoUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUsuarioNestedInput
+  animalesRegistrados?: Prisma.AnimalUncheckedUpdateManyWithoutRegistradorNestedInput
+  entradasBitacora?: Prisma.BitacoraEntradaUncheckedUpdateManyWithoutUsuarioNestedInput
+  eventosCreados?: Prisma.EventoUncheckedUpdateManyWithoutCreadorNestedInput
+  tareasCreadas?: Prisma.TareaUncheckedUpdateManyWithoutCreadorNestedInput
+  tareasCompletadas?: Prisma.TareaUncheckedUpdateManyWithoutCompletadaPorNestedInput
+  tareasAsignadas?: Prisma.TareaUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
+  alertasRevisadas?: Prisma.AlertaUncheckedUpdateManyWithoutRevisadoPorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutRegistradorPartoNestedInput
+}
+
+export type UsuarioUpsertWithoutCiclosEncasteConfirmadosInput = {
+  update: Prisma.XOR<Prisma.UsuarioUpdateWithoutCiclosEncasteConfirmadosInput, Prisma.UsuarioUncheckedUpdateWithoutCiclosEncasteConfirmadosInput>
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutCiclosEncasteConfirmadosInput, Prisma.UsuarioUncheckedCreateWithoutCiclosEncasteConfirmadosInput>
+  where?: Prisma.UsuarioWhereInput
+}
+
+export type UsuarioUpdateToOneWithWhereWithoutCiclosEncasteConfirmadosInput = {
+  where?: Prisma.UsuarioWhereInput
+  data: Prisma.XOR<Prisma.UsuarioUpdateWithoutCiclosEncasteConfirmadosInput, Prisma.UsuarioUncheckedUpdateWithoutCiclosEncasteConfirmadosInput>
+}
+
+export type UsuarioUpdateWithoutCiclosEncasteConfirmadosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  rut?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  fotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.EnumRolUsuarioFieldUpdateOperationsInput | $Enums.RolUsuario
+  estado?: Prisma.EnumEstadoUsuarioFieldUpdateOperationsInput | $Enums.EstadoUsuario
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  predio?: Prisma.PredioUpdateOneRequiredWithoutUsuariosNestedInput
+  dispositivos?: Prisma.DispositivoUsuarioUpdateManyWithoutUsuarioNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUsuarioNestedInput
+  animalesRegistrados?: Prisma.AnimalUpdateManyWithoutRegistradorNestedInput
+  entradasBitacora?: Prisma.BitacoraEntradaUpdateManyWithoutUsuarioNestedInput
+  eventosCreados?: Prisma.EventoUpdateManyWithoutCreadorNestedInput
+  tareasCreadas?: Prisma.TareaUpdateManyWithoutCreadorNestedInput
+  tareasCompletadas?: Prisma.TareaUpdateManyWithoutCompletadaPorNestedInput
+  tareasAsignadas?: Prisma.TareaUsuarioUpdateManyWithoutUsuarioNestedInput
+  alertasRevisadas?: Prisma.AlertaUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUpdateManyWithoutCreadorNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUpdateManyWithoutRegistradorPartoNestedInput
+}
+
+export type UsuarioUncheckedUpdateWithoutCiclosEncasteConfirmadosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  idPredio?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  rut?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  fotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.EnumRolUsuarioFieldUpdateOperationsInput | $Enums.RolUsuario
+  estado?: Prisma.EnumEstadoUsuarioFieldUpdateOperationsInput | $Enums.EstadoUsuario
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dispositivos?: Prisma.DispositivoUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUsuarioNestedInput
+  animalesRegistrados?: Prisma.AnimalUncheckedUpdateManyWithoutRegistradorNestedInput
+  entradasBitacora?: Prisma.BitacoraEntradaUncheckedUpdateManyWithoutUsuarioNestedInput
+  eventosCreados?: Prisma.EventoUncheckedUpdateManyWithoutCreadorNestedInput
+  tareasCreadas?: Prisma.TareaUncheckedUpdateManyWithoutCreadorNestedInput
+  tareasCompletadas?: Prisma.TareaUncheckedUpdateManyWithoutCompletadaPorNestedInput
+  tareasAsignadas?: Prisma.TareaUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
+  alertasRevisadas?: Prisma.AlertaUncheckedUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutCreadorNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutRegistradorPartoNestedInput
+}
+
+export type UsuarioUpsertWithoutCiclosPartoRegistradosInput = {
+  update: Prisma.XOR<Prisma.UsuarioUpdateWithoutCiclosPartoRegistradosInput, Prisma.UsuarioUncheckedUpdateWithoutCiclosPartoRegistradosInput>
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutCiclosPartoRegistradosInput, Prisma.UsuarioUncheckedCreateWithoutCiclosPartoRegistradosInput>
+  where?: Prisma.UsuarioWhereInput
+}
+
+export type UsuarioUpdateToOneWithWhereWithoutCiclosPartoRegistradosInput = {
+  where?: Prisma.UsuarioWhereInput
+  data: Prisma.XOR<Prisma.UsuarioUpdateWithoutCiclosPartoRegistradosInput, Prisma.UsuarioUncheckedUpdateWithoutCiclosPartoRegistradosInput>
+}
+
+export type UsuarioUpdateWithoutCiclosPartoRegistradosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  rut?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  fotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.EnumRolUsuarioFieldUpdateOperationsInput | $Enums.RolUsuario
+  estado?: Prisma.EnumEstadoUsuarioFieldUpdateOperationsInput | $Enums.EstadoUsuario
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  predio?: Prisma.PredioUpdateOneRequiredWithoutUsuariosNestedInput
+  dispositivos?: Prisma.DispositivoUsuarioUpdateManyWithoutUsuarioNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUsuarioNestedInput
+  animalesRegistrados?: Prisma.AnimalUpdateManyWithoutRegistradorNestedInput
+  entradasBitacora?: Prisma.BitacoraEntradaUpdateManyWithoutUsuarioNestedInput
+  eventosCreados?: Prisma.EventoUpdateManyWithoutCreadorNestedInput
+  tareasCreadas?: Prisma.TareaUpdateManyWithoutCreadorNestedInput
+  tareasCompletadas?: Prisma.TareaUpdateManyWithoutCompletadaPorNestedInput
+  tareasAsignadas?: Prisma.TareaUsuarioUpdateManyWithoutUsuarioNestedInput
+  alertasRevisadas?: Prisma.AlertaUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUpdateManyWithoutConfirmadorEncasteNestedInput
+}
+
+export type UsuarioUncheckedUpdateWithoutCiclosPartoRegistradosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  idPredio?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  rut?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  fotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.EnumRolUsuarioFieldUpdateOperationsInput | $Enums.RolUsuario
+  estado?: Prisma.EnumEstadoUsuarioFieldUpdateOperationsInput | $Enums.EstadoUsuario
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dispositivos?: Prisma.DispositivoUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUsuarioNestedInput
+  animalesRegistrados?: Prisma.AnimalUncheckedUpdateManyWithoutRegistradorNestedInput
+  entradasBitacora?: Prisma.BitacoraEntradaUncheckedUpdateManyWithoutUsuarioNestedInput
+  eventosCreados?: Prisma.EventoUncheckedUpdateManyWithoutCreadorNestedInput
+  tareasCreadas?: Prisma.TareaUncheckedUpdateManyWithoutCreadorNestedInput
+  tareasCompletadas?: Prisma.TareaUncheckedUpdateManyWithoutCompletadaPorNestedInput
+  tareasAsignadas?: Prisma.TareaUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
+  alertasRevisadas?: Prisma.AlertaUncheckedUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutConfirmadorEncasteNestedInput
 }
 
 export type UsuarioCreateManyPredioInput = {
@@ -1823,6 +2364,9 @@ export type UsuarioUpdateWithoutPredioInput = {
   tareasCompletadas?: Prisma.TareaUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutPredioInput = {
@@ -1846,6 +2390,9 @@ export type UsuarioUncheckedUpdateWithoutPredioInput = {
   tareasCompletadas?: Prisma.TareaUncheckedUpdateManyWithoutCompletadaPorNestedInput
   tareasAsignadas?: Prisma.TareaUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   alertasRevisadas?: Prisma.AlertaUncheckedUpdateManyWithoutRevisadoPorNestedInput
+  ciclosCreados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutCreadorNestedInput
+  ciclosEncasteConfirmados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutConfirmadorEncasteNestedInput
+  ciclosPartoRegistrados?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutRegistradorPartoNestedInput
 }
 
 export type UsuarioUncheckedUpdateManyWithoutPredioInput = {
@@ -1877,6 +2424,9 @@ export type UsuarioCountOutputType = {
   tareasCompletadas: number
   tareasAsignadas: number
   alertasRevisadas: number
+  ciclosCreados: number
+  ciclosEncasteConfirmados: number
+  ciclosPartoRegistrados: number
 }
 
 export type UsuarioCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1889,6 +2439,9 @@ export type UsuarioCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   tareasCompletadas?: boolean | UsuarioCountOutputTypeCountTareasCompletadasArgs
   tareasAsignadas?: boolean | UsuarioCountOutputTypeCountTareasAsignadasArgs
   alertasRevisadas?: boolean | UsuarioCountOutputTypeCountAlertasRevisadasArgs
+  ciclosCreados?: boolean | UsuarioCountOutputTypeCountCiclosCreadosArgs
+  ciclosEncasteConfirmados?: boolean | UsuarioCountOutputTypeCountCiclosEncasteConfirmadosArgs
+  ciclosPartoRegistrados?: boolean | UsuarioCountOutputTypeCountCiclosPartoRegistradosArgs
 }
 
 /**
@@ -1964,6 +2517,27 @@ export type UsuarioCountOutputTypeCountAlertasRevisadasArgs<ExtArgs extends runt
   where?: Prisma.AlertaWhereInput
 }
 
+/**
+ * UsuarioCountOutputType without action
+ */
+export type UsuarioCountOutputTypeCountCiclosCreadosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CicloReproductivoWhereInput
+}
+
+/**
+ * UsuarioCountOutputType without action
+ */
+export type UsuarioCountOutputTypeCountCiclosEncasteConfirmadosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CicloReproductivoWhereInput
+}
+
+/**
+ * UsuarioCountOutputType without action
+ */
+export type UsuarioCountOutputTypeCountCiclosPartoRegistradosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CicloReproductivoWhereInput
+}
+
 
 export type UsuarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1988,6 +2562,9 @@ export type UsuarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   tareasCompletadas?: boolean | Prisma.Usuario$tareasCompletadasArgs<ExtArgs>
   tareasAsignadas?: boolean | Prisma.Usuario$tareasAsignadasArgs<ExtArgs>
   alertasRevisadas?: boolean | Prisma.Usuario$alertasRevisadasArgs<ExtArgs>
+  ciclosCreados?: boolean | Prisma.Usuario$ciclosCreadosArgs<ExtArgs>
+  ciclosEncasteConfirmados?: boolean | Prisma.Usuario$ciclosEncasteConfirmadosArgs<ExtArgs>
+  ciclosPartoRegistrados?: boolean | Prisma.Usuario$ciclosPartoRegistradosArgs<ExtArgs>
   _count?: boolean | Prisma.UsuarioCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["usuario"]>
 
@@ -2050,6 +2627,9 @@ export type UsuarioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   tareasCompletadas?: boolean | Prisma.Usuario$tareasCompletadasArgs<ExtArgs>
   tareasAsignadas?: boolean | Prisma.Usuario$tareasAsignadasArgs<ExtArgs>
   alertasRevisadas?: boolean | Prisma.Usuario$alertasRevisadasArgs<ExtArgs>
+  ciclosCreados?: boolean | Prisma.Usuario$ciclosCreadosArgs<ExtArgs>
+  ciclosEncasteConfirmados?: boolean | Prisma.Usuario$ciclosEncasteConfirmadosArgs<ExtArgs>
+  ciclosPartoRegistrados?: boolean | Prisma.Usuario$ciclosPartoRegistradosArgs<ExtArgs>
   _count?: boolean | Prisma.UsuarioCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UsuarioIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2072,6 +2652,9 @@ export type $UsuarioPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     tareasCompletadas: Prisma.$TareaPayload<ExtArgs>[]
     tareasAsignadas: Prisma.$TareaUsuarioPayload<ExtArgs>[]
     alertasRevisadas: Prisma.$AlertaPayload<ExtArgs>[]
+    ciclosCreados: Prisma.$CicloReproductivoPayload<ExtArgs>[]
+    ciclosEncasteConfirmados: Prisma.$CicloReproductivoPayload<ExtArgs>[]
+    ciclosPartoRegistrados: Prisma.$CicloReproductivoPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2496,6 +3079,9 @@ export interface Prisma__UsuarioClient<T, Null = never, ExtArgs extends runtime.
   tareasCompletadas<T extends Prisma.Usuario$tareasCompletadasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$tareasCompletadasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TareaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tareasAsignadas<T extends Prisma.Usuario$tareasAsignadasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$tareasAsignadasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TareaUsuarioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   alertasRevisadas<T extends Prisma.Usuario$alertasRevisadasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$alertasRevisadasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AlertaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ciclosCreados<T extends Prisma.Usuario$ciclosCreadosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$ciclosCreadosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CicloReproductivoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ciclosEncasteConfirmados<T extends Prisma.Usuario$ciclosEncasteConfirmadosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$ciclosEncasteConfirmadosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CicloReproductivoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ciclosPartoRegistrados<T extends Prisma.Usuario$ciclosPartoRegistradosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$ciclosPartoRegistradosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CicloReproductivoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3151,6 +3737,78 @@ export type Usuario$alertasRevisadasArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.AlertaScalarFieldEnum | Prisma.AlertaScalarFieldEnum[]
+}
+
+/**
+ * Usuario.ciclosCreados
+ */
+export type Usuario$ciclosCreadosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CicloReproductivo
+   */
+  select?: Prisma.CicloReproductivoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CicloReproductivo
+   */
+  omit?: Prisma.CicloReproductivoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CicloReproductivoInclude<ExtArgs> | null
+  where?: Prisma.CicloReproductivoWhereInput
+  orderBy?: Prisma.CicloReproductivoOrderByWithRelationInput | Prisma.CicloReproductivoOrderByWithRelationInput[]
+  cursor?: Prisma.CicloReproductivoWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CicloReproductivoScalarFieldEnum | Prisma.CicloReproductivoScalarFieldEnum[]
+}
+
+/**
+ * Usuario.ciclosEncasteConfirmados
+ */
+export type Usuario$ciclosEncasteConfirmadosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CicloReproductivo
+   */
+  select?: Prisma.CicloReproductivoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CicloReproductivo
+   */
+  omit?: Prisma.CicloReproductivoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CicloReproductivoInclude<ExtArgs> | null
+  where?: Prisma.CicloReproductivoWhereInput
+  orderBy?: Prisma.CicloReproductivoOrderByWithRelationInput | Prisma.CicloReproductivoOrderByWithRelationInput[]
+  cursor?: Prisma.CicloReproductivoWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CicloReproductivoScalarFieldEnum | Prisma.CicloReproductivoScalarFieldEnum[]
+}
+
+/**
+ * Usuario.ciclosPartoRegistrados
+ */
+export type Usuario$ciclosPartoRegistradosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CicloReproductivo
+   */
+  select?: Prisma.CicloReproductivoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CicloReproductivo
+   */
+  omit?: Prisma.CicloReproductivoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CicloReproductivoInclude<ExtArgs> | null
+  where?: Prisma.CicloReproductivoWhereInput
+  orderBy?: Prisma.CicloReproductivoOrderByWithRelationInput | Prisma.CicloReproductivoOrderByWithRelationInput[]
+  cursor?: Prisma.CicloReproductivoWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CicloReproductivoScalarFieldEnum | Prisma.CicloReproductivoScalarFieldEnum[]
 }
 
 /**

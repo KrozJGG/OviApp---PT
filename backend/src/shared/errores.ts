@@ -50,7 +50,18 @@ export type CodigoError =
   | 'RANGO_INVALIDO'
   // Vigilancia y alertas (RF_17 a RF_19)
   | 'STREAM_NO_DISPONIBLE'
-  | 'ALERTA_YA_REVISADA';
+  | 'ALERTA_YA_REVISADA'
+  // Ciclo reproductivo
+  | 'MADRE_INVALIDA'
+  | 'MADRE_INACTIVA'
+  | 'PADRE_INVALIDO'
+  | 'SEXO_INVALIDO'
+  | 'CICLO_ACTIVO_EXISTENTE'
+  | 'CICLO_NO_PROGRAMADO'
+  | 'CICLO_NO_ACTIVO'
+  | 'CICLO_YA_CERRADO'
+  | 'FECHA_PARTO_ANTERIOR'
+  | 'OREJA_DUPLICADA_FORMULARIO';
 
 export class ErrorApp extends Error {
   readonly status: number;

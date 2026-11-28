@@ -487,6 +487,12 @@ class _CuerpoReporte extends StatelessWidget {
                 icono: Icons.favorite_border_rounded,
               ),
               OviDato(
+                etiqueta: 'Parto',
+                valor:
+                    '${ev.porTipo['PARTO'] ?? 0} (${ev.animalesAtendidosPorTipo['PARTO'] ?? 0} animales)',
+                icono: Icons.child_care_rounded,
+              ),
+              OviDato(
                 etiqueta: 'Bitácora',
                 valor:
                     '${ev.notasBitacora} notas · ${ev.modificacionesBitacora} cambios de ficha',

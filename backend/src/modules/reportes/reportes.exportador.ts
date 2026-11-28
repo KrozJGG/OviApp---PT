@@ -84,6 +84,7 @@ export function generarCsvReporte(r: ResumenReporte): Buffer {
   fila('Tipo de evento', 'Cantidad', 'Animales únicos atendidos');
   fila('Atención sanitaria', r.eventos.porTipo.ATENCION_SANITARIA, r.eventos.animalesAtendidosPorTipo.ATENCION_SANITARIA);
   fila('Encaste', r.eventos.porTipo.ENCASTE, r.eventos.animalesAtendidosPorTipo.ENCASTE);
+  fila('Parto', r.eventos.porTipo.PARTO, r.eventos.animalesAtendidosPorTipo.PARTO);
   fila('Esquila', r.eventos.porTipo.ESQUILA, r.eventos.animalesAtendidosPorTipo.ESQUILA);
   fila('Otro', r.eventos.porTipo.OTRO, r.eventos.animalesAtendidosPorTipo.OTRO);
   fila('Notas manuales en bitácora', r.eventos.notasBitacora, '');
@@ -471,6 +472,7 @@ export function generarPdfReporte(r: ResumenReporte): Buffer {
     [
       ['Atención sanitaria', String(r.eventos.porTipo.ATENCION_SANITARIA), String(r.eventos.animalesAtendidosPorTipo.ATENCION_SANITARIA)],
       ['Encaste', String(r.eventos.porTipo.ENCASTE), String(r.eventos.animalesAtendidosPorTipo.ENCASTE)],
+      ['Parto', String(r.eventos.porTipo.PARTO), String(r.eventos.animalesAtendidosPorTipo.PARTO)],
       ['Esquila', String(r.eventos.porTipo.ESQUILA), String(r.eventos.animalesAtendidosPorTipo.ESQUILA)],
       ['Otro evento', String(r.eventos.porTipo.OTRO), String(r.eventos.animalesAtendidosPorTipo.OTRO)],
     ],

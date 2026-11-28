@@ -10,7 +10,7 @@ import { esquemaPaginacion } from '../../shared/paginacion';
  * 400 generico de formato.
  */
 
-export const TIPOS_EVENTO = ['ENCASTE', 'ESQUILA', 'ATENCION_SANITARIA', 'OTRO'] as const;
+export const TIPOS_EVENTO = ['ENCASTE', 'PARTO', 'ESQUILA', 'ATENCION_SANITARIA', 'OTRO'] as const;
 export const ESTADOS_EVENTO = ['PROGRAMADO', 'REALIZADO', 'ELIMINADO'] as const;
 
 const descripcion = z

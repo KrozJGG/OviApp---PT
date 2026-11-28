@@ -60,6 +60,7 @@ export type MotivoBaja = (typeof MotivoBaja)[keyof typeof MotivoBaja]
 
 export const TipoEvento = {
   ENCASTE: 'ENCASTE',
+  PARTO: 'PARTO',
   ESQUILA: 'ESQUILA',
   ATENCION_SANITARIA: 'ATENCION_SANITARIA',
   OTRO: 'OTRO'
@@ -118,3 +119,30 @@ export const EstadoAlerta = {
 } as const
 
 export type EstadoAlerta = (typeof EstadoAlerta)[keyof typeof EstadoAlerta]
+
+
+export const TipoEncaste = {
+  MONTA_NATURAL: 'MONTA_NATURAL',
+  INSEMINACION: 'INSEMINACION'
+} as const
+
+export type TipoEncaste = (typeof TipoEncaste)[keyof typeof TipoEncaste]
+
+
+export const EstadoCicloReproductivo = {
+  PROGRAMADO: 'PROGRAMADO',
+  ACTIVO: 'ACTIVO',
+  FINALIZADO: 'FINALIZADO',
+  CANCELADO: 'CANCELADO'
+} as const
+
+export type EstadoCicloReproductivo = (typeof EstadoCicloReproductivo)[keyof typeof EstadoCicloReproductivo]
+
+
+export const VigorCria = {
+  EXCELENTE: 'EXCELENTE',
+  BUENO: 'BUENO',
+  DEBIL: 'DEBIL'
+} as const
+
+export type VigorCria = (typeof VigorCria)[keyof typeof VigorCria]

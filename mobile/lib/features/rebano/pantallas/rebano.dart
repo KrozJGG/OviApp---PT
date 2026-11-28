@@ -9,6 +9,7 @@ import '../../../core/router/rutas.dart';
 import '../../../core/tema/ovi_colores.dart';
 import '../../../core/widgets/ovi_estados.dart';
 import '../../../core/widgets/ovi_widgets.dart';
+import '../../reproduccion/reproduccion_proveedores.dart';
 import '../datos/animal.dart';
 import '../rebano_proveedores.dart';
 
@@ -66,6 +67,8 @@ class _PantallaRebanoState extends ConsumerState<PantallaRebano> {
     final texto = Theme.of(context).textTheme;
 
     final activos = listado.valueOrNull?.resumen.activos;
+    final resumenRepro = ref.watch(resumenReproduccionProvider).valueOrNull;
+    final gestaciones = resumenRepro?.gestacionesActivas ?? 0;
 
     return Scaffold(
       body: SafeArea(
@@ -77,13 +80,41 @@ class _PantallaRebanoState extends ConsumerState<PantallaRebano> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Rebaño', style: texto.headlineSmall),
-                  const SizedBox(height: 2),
-                  Text(
-                    activos == null
-                        ? 'Cargando…'
-                        : '$activos ${activos == 1 ? 'animal activo' : 'animales activos'}',
-                    style: texto.bodySmall,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Rebaño', style: texto.headlineSmall),
+                            const SizedBox(height: 2),
+                            Text(
+                              activos == null
+                                  ? 'Cargando…'
+                                  : '$activos ${activos == 1 ? 'animal activo' : 'animales activos'}',
+                              style: texto.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 42),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          backgroundColor: OviColores.superficieSecundaria,
+                          foregroundColor: OviColores.primaryDark,
+                        ),
+                        onPressed: () => context.goNamed(Rutas.reproduccion),
+                        icon: const Icon(Icons.favorite_outline_rounded, size: 18),
+                        label: Text(
+                          gestaciones > 0
+                              ? 'Reproducción ($gestaciones)'
+                              : 'Reproducción',
+                          style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   TextField(

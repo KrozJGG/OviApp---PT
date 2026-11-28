@@ -226,6 +226,8 @@ export type EventoWhereInput = {
   creador?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
   animales?: Prisma.EventoAnimalListRelationFilter
   entradasBitacora?: Prisma.BitacoraEntradaListRelationFilter
+  ciclosEncaste?: Prisma.CicloReproductivoListRelationFilter
+  ciclosParto?: Prisma.CicloReproductivoListRelationFilter
 }
 
 export type EventoOrderByWithRelationInput = {
@@ -243,6 +245,8 @@ export type EventoOrderByWithRelationInput = {
   creador?: Prisma.UsuarioOrderByWithRelationInput
   animales?: Prisma.EventoAnimalOrderByRelationAggregateInput
   entradasBitacora?: Prisma.BitacoraEntradaOrderByRelationAggregateInput
+  ciclosEncaste?: Prisma.CicloReproductivoOrderByRelationAggregateInput
+  ciclosParto?: Prisma.CicloReproductivoOrderByRelationAggregateInput
 }
 
 export type EventoWhereUniqueInput = Prisma.AtLeast<{
@@ -263,6 +267,8 @@ export type EventoWhereUniqueInput = Prisma.AtLeast<{
   creador?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
   animales?: Prisma.EventoAnimalListRelationFilter
   entradasBitacora?: Prisma.BitacoraEntradaListRelationFilter
+  ciclosEncaste?: Prisma.CicloReproductivoListRelationFilter
+  ciclosParto?: Prisma.CicloReproductivoListRelationFilter
 }, "id">
 
 export type EventoOrderByWithAggregationInput = {
@@ -310,6 +316,8 @@ export type EventoCreateInput = {
   creador: Prisma.UsuarioCreateNestedOneWithoutEventosCreadosInput
   animales?: Prisma.EventoAnimalCreateNestedManyWithoutEventoInput
   entradasBitacora?: Prisma.BitacoraEntradaCreateNestedManyWithoutEventoInput
+  ciclosEncaste?: Prisma.CicloReproductivoCreateNestedManyWithoutEventoEncasteInput
+  ciclosParto?: Prisma.CicloReproductivoCreateNestedManyWithoutEventoPartoInput
 }
 
 export type EventoUncheckedCreateInput = {
@@ -325,6 +333,8 @@ export type EventoUncheckedCreateInput = {
   updatedAt?: Date | string
   animales?: Prisma.EventoAnimalUncheckedCreateNestedManyWithoutEventoInput
   entradasBitacora?: Prisma.BitacoraEntradaUncheckedCreateNestedManyWithoutEventoInput
+  ciclosEncaste?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutEventoEncasteInput
+  ciclosParto?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutEventoPartoInput
 }
 
 export type EventoUpdateInput = {
@@ -340,6 +350,8 @@ export type EventoUpdateInput = {
   creador?: Prisma.UsuarioUpdateOneRequiredWithoutEventosCreadosNestedInput
   animales?: Prisma.EventoAnimalUpdateManyWithoutEventoNestedInput
   entradasBitacora?: Prisma.BitacoraEntradaUpdateManyWithoutEventoNestedInput
+  ciclosEncaste?: Prisma.CicloReproductivoUpdateManyWithoutEventoEncasteNestedInput
+  ciclosParto?: Prisma.CicloReproductivoUpdateManyWithoutEventoPartoNestedInput
 }
 
 export type EventoUncheckedUpdateInput = {
@@ -355,6 +367,8 @@ export type EventoUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   animales?: Prisma.EventoAnimalUncheckedUpdateManyWithoutEventoNestedInput
   entradasBitacora?: Prisma.BitacoraEntradaUncheckedUpdateManyWithoutEventoNestedInput
+  ciclosEncaste?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutEventoEncasteNestedInput
+  ciclosParto?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutEventoPartoNestedInput
 }
 
 export type EventoCreateManyInput = {
@@ -575,6 +589,38 @@ export type EventoUpdateOneRequiredWithoutAnimalesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EventoUpdateToOneWithWhereWithoutAnimalesInput, Prisma.EventoUpdateWithoutAnimalesInput>, Prisma.EventoUncheckedUpdateWithoutAnimalesInput>
 }
 
+export type EventoCreateNestedOneWithoutCiclosEncasteInput = {
+  create?: Prisma.XOR<Prisma.EventoCreateWithoutCiclosEncasteInput, Prisma.EventoUncheckedCreateWithoutCiclosEncasteInput>
+  connectOrCreate?: Prisma.EventoCreateOrConnectWithoutCiclosEncasteInput
+  connect?: Prisma.EventoWhereUniqueInput
+}
+
+export type EventoCreateNestedOneWithoutCiclosPartoInput = {
+  create?: Prisma.XOR<Prisma.EventoCreateWithoutCiclosPartoInput, Prisma.EventoUncheckedCreateWithoutCiclosPartoInput>
+  connectOrCreate?: Prisma.EventoCreateOrConnectWithoutCiclosPartoInput
+  connect?: Prisma.EventoWhereUniqueInput
+}
+
+export type EventoUpdateOneWithoutCiclosEncasteNestedInput = {
+  create?: Prisma.XOR<Prisma.EventoCreateWithoutCiclosEncasteInput, Prisma.EventoUncheckedCreateWithoutCiclosEncasteInput>
+  connectOrCreate?: Prisma.EventoCreateOrConnectWithoutCiclosEncasteInput
+  upsert?: Prisma.EventoUpsertWithoutCiclosEncasteInput
+  disconnect?: Prisma.EventoWhereInput | boolean
+  delete?: Prisma.EventoWhereInput | boolean
+  connect?: Prisma.EventoWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EventoUpdateToOneWithWhereWithoutCiclosEncasteInput, Prisma.EventoUpdateWithoutCiclosEncasteInput>, Prisma.EventoUncheckedUpdateWithoutCiclosEncasteInput>
+}
+
+export type EventoUpdateOneWithoutCiclosPartoNestedInput = {
+  create?: Prisma.XOR<Prisma.EventoCreateWithoutCiclosPartoInput, Prisma.EventoUncheckedCreateWithoutCiclosPartoInput>
+  connectOrCreate?: Prisma.EventoCreateOrConnectWithoutCiclosPartoInput
+  upsert?: Prisma.EventoUpsertWithoutCiclosPartoInput
+  disconnect?: Prisma.EventoWhereInput | boolean
+  delete?: Prisma.EventoWhereInput | boolean
+  connect?: Prisma.EventoWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EventoUpdateToOneWithWhereWithoutCiclosPartoInput, Prisma.EventoUpdateWithoutCiclosPartoInput>, Prisma.EventoUncheckedUpdateWithoutCiclosPartoInput>
+}
+
 export type EventoCreateWithoutPredioInput = {
   id?: string
   tipo: $Enums.TipoEvento
@@ -587,6 +633,8 @@ export type EventoCreateWithoutPredioInput = {
   creador: Prisma.UsuarioCreateNestedOneWithoutEventosCreadosInput
   animales?: Prisma.EventoAnimalCreateNestedManyWithoutEventoInput
   entradasBitacora?: Prisma.BitacoraEntradaCreateNestedManyWithoutEventoInput
+  ciclosEncaste?: Prisma.CicloReproductivoCreateNestedManyWithoutEventoEncasteInput
+  ciclosParto?: Prisma.CicloReproductivoCreateNestedManyWithoutEventoPartoInput
 }
 
 export type EventoUncheckedCreateWithoutPredioInput = {
@@ -601,6 +649,8 @@ export type EventoUncheckedCreateWithoutPredioInput = {
   updatedAt?: Date | string
   animales?: Prisma.EventoAnimalUncheckedCreateNestedManyWithoutEventoInput
   entradasBitacora?: Prisma.BitacoraEntradaUncheckedCreateNestedManyWithoutEventoInput
+  ciclosEncaste?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutEventoEncasteInput
+  ciclosParto?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutEventoPartoInput
 }
 
 export type EventoCreateOrConnectWithoutPredioInput = {
@@ -657,6 +707,8 @@ export type EventoCreateWithoutCreadorInput = {
   predio: Prisma.PredioCreateNestedOneWithoutEventosInput
   animales?: Prisma.EventoAnimalCreateNestedManyWithoutEventoInput
   entradasBitacora?: Prisma.BitacoraEntradaCreateNestedManyWithoutEventoInput
+  ciclosEncaste?: Prisma.CicloReproductivoCreateNestedManyWithoutEventoEncasteInput
+  ciclosParto?: Prisma.CicloReproductivoCreateNestedManyWithoutEventoPartoInput
 }
 
 export type EventoUncheckedCreateWithoutCreadorInput = {
@@ -671,6 +723,8 @@ export type EventoUncheckedCreateWithoutCreadorInput = {
   updatedAt?: Date | string
   animales?: Prisma.EventoAnimalUncheckedCreateNestedManyWithoutEventoInput
   entradasBitacora?: Prisma.BitacoraEntradaUncheckedCreateNestedManyWithoutEventoInput
+  ciclosEncaste?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutEventoEncasteInput
+  ciclosParto?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutEventoPartoInput
 }
 
 export type EventoCreateOrConnectWithoutCreadorInput = {
@@ -711,6 +765,8 @@ export type EventoCreateWithoutEntradasBitacoraInput = {
   predio: Prisma.PredioCreateNestedOneWithoutEventosInput
   creador: Prisma.UsuarioCreateNestedOneWithoutEventosCreadosInput
   animales?: Prisma.EventoAnimalCreateNestedManyWithoutEventoInput
+  ciclosEncaste?: Prisma.CicloReproductivoCreateNestedManyWithoutEventoEncasteInput
+  ciclosParto?: Prisma.CicloReproductivoCreateNestedManyWithoutEventoPartoInput
 }
 
 export type EventoUncheckedCreateWithoutEntradasBitacoraInput = {
@@ -725,6 +781,8 @@ export type EventoUncheckedCreateWithoutEntradasBitacoraInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   animales?: Prisma.EventoAnimalUncheckedCreateNestedManyWithoutEventoInput
+  ciclosEncaste?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutEventoEncasteInput
+  ciclosParto?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutEventoPartoInput
 }
 
 export type EventoCreateOrConnectWithoutEntradasBitacoraInput = {
@@ -755,6 +813,8 @@ export type EventoUpdateWithoutEntradasBitacoraInput = {
   predio?: Prisma.PredioUpdateOneRequiredWithoutEventosNestedInput
   creador?: Prisma.UsuarioUpdateOneRequiredWithoutEventosCreadosNestedInput
   animales?: Prisma.EventoAnimalUpdateManyWithoutEventoNestedInput
+  ciclosEncaste?: Prisma.CicloReproductivoUpdateManyWithoutEventoEncasteNestedInput
+  ciclosParto?: Prisma.CicloReproductivoUpdateManyWithoutEventoPartoNestedInput
 }
 
 export type EventoUncheckedUpdateWithoutEntradasBitacoraInput = {
@@ -769,6 +829,8 @@ export type EventoUncheckedUpdateWithoutEntradasBitacoraInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   animales?: Prisma.EventoAnimalUncheckedUpdateManyWithoutEventoNestedInput
+  ciclosEncaste?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutEventoEncasteNestedInput
+  ciclosParto?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutEventoPartoNestedInput
 }
 
 export type EventoCreateWithoutAnimalesInput = {
@@ -783,6 +845,8 @@ export type EventoCreateWithoutAnimalesInput = {
   predio: Prisma.PredioCreateNestedOneWithoutEventosInput
   creador: Prisma.UsuarioCreateNestedOneWithoutEventosCreadosInput
   entradasBitacora?: Prisma.BitacoraEntradaCreateNestedManyWithoutEventoInput
+  ciclosEncaste?: Prisma.CicloReproductivoCreateNestedManyWithoutEventoEncasteInput
+  ciclosParto?: Prisma.CicloReproductivoCreateNestedManyWithoutEventoPartoInput
 }
 
 export type EventoUncheckedCreateWithoutAnimalesInput = {
@@ -797,6 +861,8 @@ export type EventoUncheckedCreateWithoutAnimalesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   entradasBitacora?: Prisma.BitacoraEntradaUncheckedCreateNestedManyWithoutEventoInput
+  ciclosEncaste?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutEventoEncasteInput
+  ciclosParto?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutEventoPartoInput
 }
 
 export type EventoCreateOrConnectWithoutAnimalesInput = {
@@ -827,6 +893,8 @@ export type EventoUpdateWithoutAnimalesInput = {
   predio?: Prisma.PredioUpdateOneRequiredWithoutEventosNestedInput
   creador?: Prisma.UsuarioUpdateOneRequiredWithoutEventosCreadosNestedInput
   entradasBitacora?: Prisma.BitacoraEntradaUpdateManyWithoutEventoNestedInput
+  ciclosEncaste?: Prisma.CicloReproductivoUpdateManyWithoutEventoEncasteNestedInput
+  ciclosParto?: Prisma.CicloReproductivoUpdateManyWithoutEventoPartoNestedInput
 }
 
 export type EventoUncheckedUpdateWithoutAnimalesInput = {
@@ -841,6 +909,168 @@ export type EventoUncheckedUpdateWithoutAnimalesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   entradasBitacora?: Prisma.BitacoraEntradaUncheckedUpdateManyWithoutEventoNestedInput
+  ciclosEncaste?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutEventoEncasteNestedInput
+  ciclosParto?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutEventoPartoNestedInput
+}
+
+export type EventoCreateWithoutCiclosEncasteInput = {
+  id?: string
+  tipo: $Enums.TipoEvento
+  descripcion?: string | null
+  fechaInicio: Date | string
+  estado?: $Enums.EstadoEvento
+  eliminadoEn?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  predio: Prisma.PredioCreateNestedOneWithoutEventosInput
+  creador: Prisma.UsuarioCreateNestedOneWithoutEventosCreadosInput
+  animales?: Prisma.EventoAnimalCreateNestedManyWithoutEventoInput
+  entradasBitacora?: Prisma.BitacoraEntradaCreateNestedManyWithoutEventoInput
+  ciclosParto?: Prisma.CicloReproductivoCreateNestedManyWithoutEventoPartoInput
+}
+
+export type EventoUncheckedCreateWithoutCiclosEncasteInput = {
+  id?: string
+  idPredio: string
+  idCreador: string
+  tipo: $Enums.TipoEvento
+  descripcion?: string | null
+  fechaInicio: Date | string
+  estado?: $Enums.EstadoEvento
+  eliminadoEn?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  animales?: Prisma.EventoAnimalUncheckedCreateNestedManyWithoutEventoInput
+  entradasBitacora?: Prisma.BitacoraEntradaUncheckedCreateNestedManyWithoutEventoInput
+  ciclosParto?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutEventoPartoInput
+}
+
+export type EventoCreateOrConnectWithoutCiclosEncasteInput = {
+  where: Prisma.EventoWhereUniqueInput
+  create: Prisma.XOR<Prisma.EventoCreateWithoutCiclosEncasteInput, Prisma.EventoUncheckedCreateWithoutCiclosEncasteInput>
+}
+
+export type EventoCreateWithoutCiclosPartoInput = {
+  id?: string
+  tipo: $Enums.TipoEvento
+  descripcion?: string | null
+  fechaInicio: Date | string
+  estado?: $Enums.EstadoEvento
+  eliminadoEn?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  predio: Prisma.PredioCreateNestedOneWithoutEventosInput
+  creador: Prisma.UsuarioCreateNestedOneWithoutEventosCreadosInput
+  animales?: Prisma.EventoAnimalCreateNestedManyWithoutEventoInput
+  entradasBitacora?: Prisma.BitacoraEntradaCreateNestedManyWithoutEventoInput
+  ciclosEncaste?: Prisma.CicloReproductivoCreateNestedManyWithoutEventoEncasteInput
+}
+
+export type EventoUncheckedCreateWithoutCiclosPartoInput = {
+  id?: string
+  idPredio: string
+  idCreador: string
+  tipo: $Enums.TipoEvento
+  descripcion?: string | null
+  fechaInicio: Date | string
+  estado?: $Enums.EstadoEvento
+  eliminadoEn?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  animales?: Prisma.EventoAnimalUncheckedCreateNestedManyWithoutEventoInput
+  entradasBitacora?: Prisma.BitacoraEntradaUncheckedCreateNestedManyWithoutEventoInput
+  ciclosEncaste?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutEventoEncasteInput
+}
+
+export type EventoCreateOrConnectWithoutCiclosPartoInput = {
+  where: Prisma.EventoWhereUniqueInput
+  create: Prisma.XOR<Prisma.EventoCreateWithoutCiclosPartoInput, Prisma.EventoUncheckedCreateWithoutCiclosPartoInput>
+}
+
+export type EventoUpsertWithoutCiclosEncasteInput = {
+  update: Prisma.XOR<Prisma.EventoUpdateWithoutCiclosEncasteInput, Prisma.EventoUncheckedUpdateWithoutCiclosEncasteInput>
+  create: Prisma.XOR<Prisma.EventoCreateWithoutCiclosEncasteInput, Prisma.EventoUncheckedCreateWithoutCiclosEncasteInput>
+  where?: Prisma.EventoWhereInput
+}
+
+export type EventoUpdateToOneWithWhereWithoutCiclosEncasteInput = {
+  where?: Prisma.EventoWhereInput
+  data: Prisma.XOR<Prisma.EventoUpdateWithoutCiclosEncasteInput, Prisma.EventoUncheckedUpdateWithoutCiclosEncasteInput>
+}
+
+export type EventoUpdateWithoutCiclosEncasteInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tipo?: Prisma.EnumTipoEventoFieldUpdateOperationsInput | $Enums.TipoEvento
+  descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fechaInicio?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  estado?: Prisma.EnumEstadoEventoFieldUpdateOperationsInput | $Enums.EstadoEvento
+  eliminadoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  predio?: Prisma.PredioUpdateOneRequiredWithoutEventosNestedInput
+  creador?: Prisma.UsuarioUpdateOneRequiredWithoutEventosCreadosNestedInput
+  animales?: Prisma.EventoAnimalUpdateManyWithoutEventoNestedInput
+  entradasBitacora?: Prisma.BitacoraEntradaUpdateManyWithoutEventoNestedInput
+  ciclosParto?: Prisma.CicloReproductivoUpdateManyWithoutEventoPartoNestedInput
+}
+
+export type EventoUncheckedUpdateWithoutCiclosEncasteInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  idPredio?: Prisma.StringFieldUpdateOperationsInput | string
+  idCreador?: Prisma.StringFieldUpdateOperationsInput | string
+  tipo?: Prisma.EnumTipoEventoFieldUpdateOperationsInput | $Enums.TipoEvento
+  descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fechaInicio?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  estado?: Prisma.EnumEstadoEventoFieldUpdateOperationsInput | $Enums.EstadoEvento
+  eliminadoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  animales?: Prisma.EventoAnimalUncheckedUpdateManyWithoutEventoNestedInput
+  entradasBitacora?: Prisma.BitacoraEntradaUncheckedUpdateManyWithoutEventoNestedInput
+  ciclosParto?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutEventoPartoNestedInput
+}
+
+export type EventoUpsertWithoutCiclosPartoInput = {
+  update: Prisma.XOR<Prisma.EventoUpdateWithoutCiclosPartoInput, Prisma.EventoUncheckedUpdateWithoutCiclosPartoInput>
+  create: Prisma.XOR<Prisma.EventoCreateWithoutCiclosPartoInput, Prisma.EventoUncheckedCreateWithoutCiclosPartoInput>
+  where?: Prisma.EventoWhereInput
+}
+
+export type EventoUpdateToOneWithWhereWithoutCiclosPartoInput = {
+  where?: Prisma.EventoWhereInput
+  data: Prisma.XOR<Prisma.EventoUpdateWithoutCiclosPartoInput, Prisma.EventoUncheckedUpdateWithoutCiclosPartoInput>
+}
+
+export type EventoUpdateWithoutCiclosPartoInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tipo?: Prisma.EnumTipoEventoFieldUpdateOperationsInput | $Enums.TipoEvento
+  descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fechaInicio?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  estado?: Prisma.EnumEstadoEventoFieldUpdateOperationsInput | $Enums.EstadoEvento
+  eliminadoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  predio?: Prisma.PredioUpdateOneRequiredWithoutEventosNestedInput
+  creador?: Prisma.UsuarioUpdateOneRequiredWithoutEventosCreadosNestedInput
+  animales?: Prisma.EventoAnimalUpdateManyWithoutEventoNestedInput
+  entradasBitacora?: Prisma.BitacoraEntradaUpdateManyWithoutEventoNestedInput
+  ciclosEncaste?: Prisma.CicloReproductivoUpdateManyWithoutEventoEncasteNestedInput
+}
+
+export type EventoUncheckedUpdateWithoutCiclosPartoInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  idPredio?: Prisma.StringFieldUpdateOperationsInput | string
+  idCreador?: Prisma.StringFieldUpdateOperationsInput | string
+  tipo?: Prisma.EnumTipoEventoFieldUpdateOperationsInput | $Enums.TipoEvento
+  descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fechaInicio?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  estado?: Prisma.EnumEstadoEventoFieldUpdateOperationsInput | $Enums.EstadoEvento
+  eliminadoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  animales?: Prisma.EventoAnimalUncheckedUpdateManyWithoutEventoNestedInput
+  entradasBitacora?: Prisma.BitacoraEntradaUncheckedUpdateManyWithoutEventoNestedInput
+  ciclosEncaste?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutEventoEncasteNestedInput
 }
 
 export type EventoCreateManyPredioInput = {
@@ -867,6 +1097,8 @@ export type EventoUpdateWithoutPredioInput = {
   creador?: Prisma.UsuarioUpdateOneRequiredWithoutEventosCreadosNestedInput
   animales?: Prisma.EventoAnimalUpdateManyWithoutEventoNestedInput
   entradasBitacora?: Prisma.BitacoraEntradaUpdateManyWithoutEventoNestedInput
+  ciclosEncaste?: Prisma.CicloReproductivoUpdateManyWithoutEventoEncasteNestedInput
+  ciclosParto?: Prisma.CicloReproductivoUpdateManyWithoutEventoPartoNestedInput
 }
 
 export type EventoUncheckedUpdateWithoutPredioInput = {
@@ -881,6 +1113,8 @@ export type EventoUncheckedUpdateWithoutPredioInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   animales?: Prisma.EventoAnimalUncheckedUpdateManyWithoutEventoNestedInput
   entradasBitacora?: Prisma.BitacoraEntradaUncheckedUpdateManyWithoutEventoNestedInput
+  ciclosEncaste?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutEventoEncasteNestedInput
+  ciclosParto?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutEventoPartoNestedInput
 }
 
 export type EventoUncheckedUpdateManyWithoutPredioInput = {
@@ -919,6 +1153,8 @@ export type EventoUpdateWithoutCreadorInput = {
   predio?: Prisma.PredioUpdateOneRequiredWithoutEventosNestedInput
   animales?: Prisma.EventoAnimalUpdateManyWithoutEventoNestedInput
   entradasBitacora?: Prisma.BitacoraEntradaUpdateManyWithoutEventoNestedInput
+  ciclosEncaste?: Prisma.CicloReproductivoUpdateManyWithoutEventoEncasteNestedInput
+  ciclosParto?: Prisma.CicloReproductivoUpdateManyWithoutEventoPartoNestedInput
 }
 
 export type EventoUncheckedUpdateWithoutCreadorInput = {
@@ -933,6 +1169,8 @@ export type EventoUncheckedUpdateWithoutCreadorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   animales?: Prisma.EventoAnimalUncheckedUpdateManyWithoutEventoNestedInput
   entradasBitacora?: Prisma.BitacoraEntradaUncheckedUpdateManyWithoutEventoNestedInput
+  ciclosEncaste?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutEventoEncasteNestedInput
+  ciclosParto?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutEventoPartoNestedInput
 }
 
 export type EventoUncheckedUpdateManyWithoutCreadorInput = {
@@ -955,11 +1193,15 @@ export type EventoUncheckedUpdateManyWithoutCreadorInput = {
 export type EventoCountOutputType = {
   animales: number
   entradasBitacora: number
+  ciclosEncaste: number
+  ciclosParto: number
 }
 
 export type EventoCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   animales?: boolean | EventoCountOutputTypeCountAnimalesArgs
   entradasBitacora?: boolean | EventoCountOutputTypeCountEntradasBitacoraArgs
+  ciclosEncaste?: boolean | EventoCountOutputTypeCountCiclosEncasteArgs
+  ciclosParto?: boolean | EventoCountOutputTypeCountCiclosPartoArgs
 }
 
 /**
@@ -986,6 +1228,20 @@ export type EventoCountOutputTypeCountEntradasBitacoraArgs<ExtArgs extends runti
   where?: Prisma.BitacoraEntradaWhereInput
 }
 
+/**
+ * EventoCountOutputType without action
+ */
+export type EventoCountOutputTypeCountCiclosEncasteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CicloReproductivoWhereInput
+}
+
+/**
+ * EventoCountOutputType without action
+ */
+export type EventoCountOutputTypeCountCiclosPartoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CicloReproductivoWhereInput
+}
+
 
 export type EventoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1002,6 +1258,8 @@ export type EventoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   creador?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
   animales?: boolean | Prisma.Evento$animalesArgs<ExtArgs>
   entradasBitacora?: boolean | Prisma.Evento$entradasBitacoraArgs<ExtArgs>
+  ciclosEncaste?: boolean | Prisma.Evento$ciclosEncasteArgs<ExtArgs>
+  ciclosParto?: boolean | Prisma.Evento$ciclosPartoArgs<ExtArgs>
   _count?: boolean | Prisma.EventoCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["evento"]>
 
@@ -1054,6 +1312,8 @@ export type EventoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   creador?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
   animales?: boolean | Prisma.Evento$animalesArgs<ExtArgs>
   entradasBitacora?: boolean | Prisma.Evento$entradasBitacoraArgs<ExtArgs>
+  ciclosEncaste?: boolean | Prisma.Evento$ciclosEncasteArgs<ExtArgs>
+  ciclosParto?: boolean | Prisma.Evento$ciclosPartoArgs<ExtArgs>
   _count?: boolean | Prisma.EventoCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EventoIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1072,6 +1332,8 @@ export type $EventoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     creador: Prisma.$UsuarioPayload<ExtArgs>
     animales: Prisma.$EventoAnimalPayload<ExtArgs>[]
     entradasBitacora: Prisma.$BitacoraEntradaPayload<ExtArgs>[]
+    ciclosEncaste: Prisma.$CicloReproductivoPayload<ExtArgs>[]
+    ciclosParto: Prisma.$CicloReproductivoPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1488,6 +1750,8 @@ export interface Prisma__EventoClient<T, Null = never, ExtArgs extends runtime.T
   creador<T extends Prisma.UsuarioDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UsuarioDefaultArgs<ExtArgs>>): Prisma.Prisma__UsuarioClient<runtime.Types.Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   animales<T extends Prisma.Evento$animalesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Evento$animalesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventoAnimalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   entradasBitacora<T extends Prisma.Evento$entradasBitacoraArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Evento$entradasBitacoraArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BitacoraEntradaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ciclosEncaste<T extends Prisma.Evento$ciclosEncasteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Evento$ciclosEncasteArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CicloReproductivoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ciclosParto<T extends Prisma.Evento$ciclosPartoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Evento$ciclosPartoArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CicloReproductivoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1973,6 +2237,54 @@ export type Evento$entradasBitacoraArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.BitacoraEntradaScalarFieldEnum | Prisma.BitacoraEntradaScalarFieldEnum[]
+}
+
+/**
+ * Evento.ciclosEncaste
+ */
+export type Evento$ciclosEncasteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CicloReproductivo
+   */
+  select?: Prisma.CicloReproductivoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CicloReproductivo
+   */
+  omit?: Prisma.CicloReproductivoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CicloReproductivoInclude<ExtArgs> | null
+  where?: Prisma.CicloReproductivoWhereInput
+  orderBy?: Prisma.CicloReproductivoOrderByWithRelationInput | Prisma.CicloReproductivoOrderByWithRelationInput[]
+  cursor?: Prisma.CicloReproductivoWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CicloReproductivoScalarFieldEnum | Prisma.CicloReproductivoScalarFieldEnum[]
+}
+
+/**
+ * Evento.ciclosParto
+ */
+export type Evento$ciclosPartoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CicloReproductivo
+   */
+  select?: Prisma.CicloReproductivoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CicloReproductivo
+   */
+  omit?: Prisma.CicloReproductivoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CicloReproductivoInclude<ExtArgs> | null
+  where?: Prisma.CicloReproductivoWhereInput
+  orderBy?: Prisma.CicloReproductivoOrderByWithRelationInput | Prisma.CicloReproductivoOrderByWithRelationInput[]
+  cursor?: Prisma.CicloReproductivoWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CicloReproductivoScalarFieldEnum | Prisma.CicloReproductivoScalarFieldEnum[]
 }
 
 /**

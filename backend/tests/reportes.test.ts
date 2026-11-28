@@ -245,8 +245,8 @@ describe('Modulo 8 - Reportes y Paneles de Informacion (RF23, RF24)', () => {
         total: 2,
         programados: 1,
         realizados: 1,
-        porTipo: { ATENCION_SANITARIA: 1, ESQUILA: 1, ENCASTE: 0, OTRO: 0 },
-        animalesAtendidosPorTipo: { ATENCION_SANITARIA: 2, ESQUILA: 1, ENCASTE: 0, OTRO: 0 },
+        porTipo: { ATENCION_SANITARIA: 1, ESQUILA: 1, ENCASTE: 0, PARTO: 0, OTRO: 0 },
+        animalesAtendidosPorTipo: { ATENCION_SANITARIA: 2, ESQUILA: 1, ENCASTE: 0, PARTO: 0, OTRO: 0 },
         notasBitacora: 1,
         modificacionesBitacora: 1,
       });

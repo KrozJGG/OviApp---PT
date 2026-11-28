@@ -111,6 +111,7 @@ async function recordarTareas(fechaObjetivo: string): Promise<number> {
 
 const ETIQUETAS: Record<string, string> = {
   ENCASTE: 'Encaste',
+  PARTO: 'Parto',
   ESQUILA: 'Esquila',
   ATENCION_SANITARIA: 'Atencion sanitaria',
   OTRO: 'Evento del predio',

@@ -90,13 +90,19 @@ class ResumenInicio {
   const ResumenInicio({
     required this.animalesActivos,
     required this.tareasHoy,
+    this.gestacionesActivas = 0,
+    this.partosProximos7Dias = 0,
   });
 
   final int animalesActivos;
   final int tareasHoy;
+  final int gestacionesActivas;
+  final int partosProximos7Dias;
 
   factory ResumenInicio.desdeJson(Map<String, dynamic> j) => ResumenInicio(
         animalesActivos: enteroNulo(j['animalesActivos']) ?? 0,
         tareasHoy: enteroNulo(j['tareasHoy']) ?? 0,
+        gestacionesActivas: enteroNulo(j['gestacionesActivas']) ?? 0,
+        partosProximos7Dias: enteroNulo(j['partosProximos7Dias']) ?? 0,
       );
 }

@@ -89,3 +89,14 @@ export type EventoVigilancia = Prisma.EventoVigilanciaModel
  * 
  */
 export type Alerta = Prisma.AlertaModel
+/**
+ * Model CicloReproductivo
+ * Ciclo reproductivo ovino: vincula encaste (realizado o programado), seguimiento
+ * gestacional (150 dias referenciales) y registro de parto con alta de crias.
+ */
+export type CicloReproductivo = Prisma.CicloReproductivoModel
+/**
+ * Model CriaParto
+ * 
+ */
+export type CriaParto = Prisma.CriaPartoModel

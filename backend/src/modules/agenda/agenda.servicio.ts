@@ -36,6 +36,8 @@ export type ConteosPorDia = Record<string, { eventos: number; tareas: number }>;
 export interface ResumenInicio {
   animalesActivos: number;
   tareasHoy: number;
+  gestacionesActivas: number;
+  partosProximos7Dias: number;
 }
 
 export interface AgendaDelDia {
@@ -61,12 +63,25 @@ export const DIAS_MAXIMOS_RANGO = 366;
 export async function obtenerResumenInicio(idPredio: string): Promise<ResumenInicio> {
   const hoy = fechaLocalISO();
 
-  const [animalesActivos, tareasHoy] = await Promise.all([
+  const [animalesActivos, tareasHoy, ciclosActivos] = await Promise.all([
     prisma.animal.count({ where: { idPredio, estado: 'ACTIVO' } }),
     prisma.tarea.count({ where: { idPredio, estado: 'ACTIVA', fechaLimite: aFechaSolo(hoy) } }),
+    prisma.cicloReproductivo.findMany({
+      where: { idPredio, estado: 'ACTIVO' },
+      select: { fechaEncaste: true },
+    }),
   ]);
 
-  return { animalesActivos, tareasHoy };
+  const partosProximos7Dias = ciclosActivos.filter(
+    (c) => diferenciaDias(fechaLocalISO(c.fechaEncaste), hoy) >= 143,
+  ).length;
+
+  return {
+    animalesActivos,
+    tareasHoy,
+    gestacionesActivas: ciclosActivos.length,
+    partosProximos7Dias,
+  };
 }
 
 // ─── RF_15 - actividades del dia ─────────────────────────────────────────────

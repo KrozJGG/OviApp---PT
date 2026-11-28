@@ -555,6 +555,57 @@ export type EnumEstadoAlertaWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumEstadoAlertaFilter<$PrismaModel>
 }
 
+export type EnumTipoEncasteFilter<$PrismaModel = never> = {
+  equals?: $Enums.TipoEncaste | Prisma.EnumTipoEncasteFieldRefInput<$PrismaModel>
+  in?: $Enums.TipoEncaste[] | Prisma.ListEnumTipoEncasteFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TipoEncaste[] | Prisma.ListEnumTipoEncasteFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTipoEncasteFilter<$PrismaModel> | $Enums.TipoEncaste
+}
+
+export type EnumEstadoCicloReproductivoFilter<$PrismaModel = never> = {
+  equals?: $Enums.EstadoCicloReproductivo | Prisma.EnumEstadoCicloReproductivoFieldRefInput<$PrismaModel>
+  in?: $Enums.EstadoCicloReproductivo[] | Prisma.ListEnumEstadoCicloReproductivoFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EstadoCicloReproductivo[] | Prisma.ListEnumEstadoCicloReproductivoFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEstadoCicloReproductivoFilter<$PrismaModel> | $Enums.EstadoCicloReproductivo
+}
+
+export type EnumTipoEncasteWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TipoEncaste | Prisma.EnumTipoEncasteFieldRefInput<$PrismaModel>
+  in?: $Enums.TipoEncaste[] | Prisma.ListEnumTipoEncasteFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TipoEncaste[] | Prisma.ListEnumTipoEncasteFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTipoEncasteWithAggregatesFilter<$PrismaModel> | $Enums.TipoEncaste
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTipoEncasteFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTipoEncasteFilter<$PrismaModel>
+}
+
+export type EnumEstadoCicloReproductivoWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EstadoCicloReproductivo | Prisma.EnumEstadoCicloReproductivoFieldRefInput<$PrismaModel>
+  in?: $Enums.EstadoCicloReproductivo[] | Prisma.ListEnumEstadoCicloReproductivoFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EstadoCicloReproductivo[] | Prisma.ListEnumEstadoCicloReproductivoFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEstadoCicloReproductivoWithAggregatesFilter<$PrismaModel> | $Enums.EstadoCicloReproductivo
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEstadoCicloReproductivoFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEstadoCicloReproductivoFilter<$PrismaModel>
+}
+
+export type EnumVigorCriaFilter<$PrismaModel = never> = {
+  equals?: $Enums.VigorCria | Prisma.EnumVigorCriaFieldRefInput<$PrismaModel>
+  in?: $Enums.VigorCria[] | Prisma.ListEnumVigorCriaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VigorCria[] | Prisma.ListEnumVigorCriaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVigorCriaFilter<$PrismaModel> | $Enums.VigorCria
+}
+
+export type EnumVigorCriaWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VigorCria | Prisma.EnumVigorCriaFieldRefInput<$PrismaModel>
+  in?: $Enums.VigorCria[] | Prisma.ListEnumVigorCriaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VigorCria[] | Prisma.ListEnumVigorCriaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVigorCriaWithAggregatesFilter<$PrismaModel> | $Enums.VigorCria
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVigorCriaFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVigorCriaFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1076,6 +1127,57 @@ export type NestedEnumEstadoAlertaWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEstadoAlertaFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEstadoAlertaFilter<$PrismaModel>
+}
+
+export type NestedEnumTipoEncasteFilter<$PrismaModel = never> = {
+  equals?: $Enums.TipoEncaste | Prisma.EnumTipoEncasteFieldRefInput<$PrismaModel>
+  in?: $Enums.TipoEncaste[] | Prisma.ListEnumTipoEncasteFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TipoEncaste[] | Prisma.ListEnumTipoEncasteFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTipoEncasteFilter<$PrismaModel> | $Enums.TipoEncaste
+}
+
+export type NestedEnumEstadoCicloReproductivoFilter<$PrismaModel = never> = {
+  equals?: $Enums.EstadoCicloReproductivo | Prisma.EnumEstadoCicloReproductivoFieldRefInput<$PrismaModel>
+  in?: $Enums.EstadoCicloReproductivo[] | Prisma.ListEnumEstadoCicloReproductivoFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EstadoCicloReproductivo[] | Prisma.ListEnumEstadoCicloReproductivoFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEstadoCicloReproductivoFilter<$PrismaModel> | $Enums.EstadoCicloReproductivo
+}
+
+export type NestedEnumTipoEncasteWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TipoEncaste | Prisma.EnumTipoEncasteFieldRefInput<$PrismaModel>
+  in?: $Enums.TipoEncaste[] | Prisma.ListEnumTipoEncasteFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TipoEncaste[] | Prisma.ListEnumTipoEncasteFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTipoEncasteWithAggregatesFilter<$PrismaModel> | $Enums.TipoEncaste
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTipoEncasteFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTipoEncasteFilter<$PrismaModel>
+}
+
+export type NestedEnumEstadoCicloReproductivoWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EstadoCicloReproductivo | Prisma.EnumEstadoCicloReproductivoFieldRefInput<$PrismaModel>
+  in?: $Enums.EstadoCicloReproductivo[] | Prisma.ListEnumEstadoCicloReproductivoFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EstadoCicloReproductivo[] | Prisma.ListEnumEstadoCicloReproductivoFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEstadoCicloReproductivoWithAggregatesFilter<$PrismaModel> | $Enums.EstadoCicloReproductivo
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEstadoCicloReproductivoFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEstadoCicloReproductivoFilter<$PrismaModel>
+}
+
+export type NestedEnumVigorCriaFilter<$PrismaModel = never> = {
+  equals?: $Enums.VigorCria | Prisma.EnumVigorCriaFieldRefInput<$PrismaModel>
+  in?: $Enums.VigorCria[] | Prisma.ListEnumVigorCriaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VigorCria[] | Prisma.ListEnumVigorCriaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVigorCriaFilter<$PrismaModel> | $Enums.VigorCria
+}
+
+export type NestedEnumVigorCriaWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VigorCria | Prisma.EnumVigorCriaFieldRefInput<$PrismaModel>
+  in?: $Enums.VigorCria[] | Prisma.ListEnumVigorCriaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VigorCria[] | Prisma.ListEnumVigorCriaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVigorCriaWithAggregatesFilter<$PrismaModel> | $Enums.VigorCria
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVigorCriaFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVigorCriaFilter<$PrismaModel>
 }
 
 

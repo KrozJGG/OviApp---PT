@@ -189,6 +189,7 @@ export type PredioWhereInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeListRelationFilter
   eventosVigilancia?: Prisma.EventoVigilanciaListRelationFilter
   alertas?: Prisma.AlertaListRelationFilter
+  ciclosReproductivos?: Prisma.CicloReproductivoListRelationFilter
 }
 
 export type PredioOrderByWithRelationInput = {
@@ -204,6 +205,7 @@ export type PredioOrderByWithRelationInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeOrderByRelationAggregateInput
   eventosVigilancia?: Prisma.EventoVigilanciaOrderByRelationAggregateInput
   alertas?: Prisma.AlertaOrderByRelationAggregateInput
+  ciclosReproductivos?: Prisma.CicloReproductivoOrderByRelationAggregateInput
 }
 
 export type PredioWhereUniqueInput = Prisma.AtLeast<{
@@ -222,6 +224,7 @@ export type PredioWhereUniqueInput = Prisma.AtLeast<{
   dispositivosEdge?: Prisma.DispositivoEdgeListRelationFilter
   eventosVigilancia?: Prisma.EventoVigilanciaListRelationFilter
   alertas?: Prisma.AlertaListRelationFilter
+  ciclosReproductivos?: Prisma.CicloReproductivoListRelationFilter
 }, "id">
 
 export type PredioOrderByWithAggregationInput = {
@@ -259,6 +262,7 @@ export type PredioCreateInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeCreateNestedManyWithoutPredioInput
   eventosVigilancia?: Prisma.EventoVigilanciaCreateNestedManyWithoutPredioInput
   alertas?: Prisma.AlertaCreateNestedManyWithoutPredioInput
+  ciclosReproductivos?: Prisma.CicloReproductivoCreateNestedManyWithoutPredioInput
 }
 
 export type PredioUncheckedCreateInput = {
@@ -274,6 +278,7 @@ export type PredioUncheckedCreateInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeUncheckedCreateNestedManyWithoutPredioInput
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedCreateNestedManyWithoutPredioInput
   alertas?: Prisma.AlertaUncheckedCreateNestedManyWithoutPredioInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutPredioInput
 }
 
 export type PredioUpdateInput = {
@@ -289,6 +294,7 @@ export type PredioUpdateInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeUpdateManyWithoutPredioNestedInput
   eventosVigilancia?: Prisma.EventoVigilanciaUpdateManyWithoutPredioNestedInput
   alertas?: Prisma.AlertaUpdateManyWithoutPredioNestedInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUpdateManyWithoutPredioNestedInput
 }
 
 export type PredioUncheckedUpdateInput = {
@@ -304,6 +310,7 @@ export type PredioUncheckedUpdateInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeUncheckedUpdateManyWithoutPredioNestedInput
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedUpdateManyWithoutPredioNestedInput
   alertas?: Prisma.AlertaUncheckedUpdateManyWithoutPredioNestedInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutPredioNestedInput
 }
 
 export type PredioCreateManyInput = {
@@ -469,6 +476,20 @@ export type PredioUpdateOneRequiredWithoutAlertasNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PredioUpdateToOneWithWhereWithoutAlertasInput, Prisma.PredioUpdateWithoutAlertasInput>, Prisma.PredioUncheckedUpdateWithoutAlertasInput>
 }
 
+export type PredioCreateNestedOneWithoutCiclosReproductivosInput = {
+  create?: Prisma.XOR<Prisma.PredioCreateWithoutCiclosReproductivosInput, Prisma.PredioUncheckedCreateWithoutCiclosReproductivosInput>
+  connectOrCreate?: Prisma.PredioCreateOrConnectWithoutCiclosReproductivosInput
+  connect?: Prisma.PredioWhereUniqueInput
+}
+
+export type PredioUpdateOneRequiredWithoutCiclosReproductivosNestedInput = {
+  create?: Prisma.XOR<Prisma.PredioCreateWithoutCiclosReproductivosInput, Prisma.PredioUncheckedCreateWithoutCiclosReproductivosInput>
+  connectOrCreate?: Prisma.PredioCreateOrConnectWithoutCiclosReproductivosInput
+  upsert?: Prisma.PredioUpsertWithoutCiclosReproductivosInput
+  connect?: Prisma.PredioWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PredioUpdateToOneWithWhereWithoutCiclosReproductivosInput, Prisma.PredioUpdateWithoutCiclosReproductivosInput>, Prisma.PredioUncheckedUpdateWithoutCiclosReproductivosInput>
+}
+
 export type PredioCreateWithoutUsuariosInput = {
   id?: string
   nombre: string
@@ -481,6 +502,7 @@ export type PredioCreateWithoutUsuariosInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeCreateNestedManyWithoutPredioInput
   eventosVigilancia?: Prisma.EventoVigilanciaCreateNestedManyWithoutPredioInput
   alertas?: Prisma.AlertaCreateNestedManyWithoutPredioInput
+  ciclosReproductivos?: Prisma.CicloReproductivoCreateNestedManyWithoutPredioInput
 }
 
 export type PredioUncheckedCreateWithoutUsuariosInput = {
@@ -495,6 +517,7 @@ export type PredioUncheckedCreateWithoutUsuariosInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeUncheckedCreateNestedManyWithoutPredioInput
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedCreateNestedManyWithoutPredioInput
   alertas?: Prisma.AlertaUncheckedCreateNestedManyWithoutPredioInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutPredioInput
 }
 
 export type PredioCreateOrConnectWithoutUsuariosInput = {
@@ -525,6 +548,7 @@ export type PredioUpdateWithoutUsuariosInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeUpdateManyWithoutPredioNestedInput
   eventosVigilancia?: Prisma.EventoVigilanciaUpdateManyWithoutPredioNestedInput
   alertas?: Prisma.AlertaUpdateManyWithoutPredioNestedInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUpdateManyWithoutPredioNestedInput
 }
 
 export type PredioUncheckedUpdateWithoutUsuariosInput = {
@@ -539,6 +563,7 @@ export type PredioUncheckedUpdateWithoutUsuariosInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeUncheckedUpdateManyWithoutPredioNestedInput
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedUpdateManyWithoutPredioNestedInput
   alertas?: Prisma.AlertaUncheckedUpdateManyWithoutPredioNestedInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutPredioNestedInput
 }
 
 export type PredioCreateWithoutAnimalesInput = {
@@ -553,6 +578,7 @@ export type PredioCreateWithoutAnimalesInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeCreateNestedManyWithoutPredioInput
   eventosVigilancia?: Prisma.EventoVigilanciaCreateNestedManyWithoutPredioInput
   alertas?: Prisma.AlertaCreateNestedManyWithoutPredioInput
+  ciclosReproductivos?: Prisma.CicloReproductivoCreateNestedManyWithoutPredioInput
 }
 
 export type PredioUncheckedCreateWithoutAnimalesInput = {
@@ -567,6 +593,7 @@ export type PredioUncheckedCreateWithoutAnimalesInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeUncheckedCreateNestedManyWithoutPredioInput
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedCreateNestedManyWithoutPredioInput
   alertas?: Prisma.AlertaUncheckedCreateNestedManyWithoutPredioInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutPredioInput
 }
 
 export type PredioCreateOrConnectWithoutAnimalesInput = {
@@ -597,6 +624,7 @@ export type PredioUpdateWithoutAnimalesInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeUpdateManyWithoutPredioNestedInput
   eventosVigilancia?: Prisma.EventoVigilanciaUpdateManyWithoutPredioNestedInput
   alertas?: Prisma.AlertaUpdateManyWithoutPredioNestedInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUpdateManyWithoutPredioNestedInput
 }
 
 export type PredioUncheckedUpdateWithoutAnimalesInput = {
@@ -611,6 +639,7 @@ export type PredioUncheckedUpdateWithoutAnimalesInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeUncheckedUpdateManyWithoutPredioNestedInput
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedUpdateManyWithoutPredioNestedInput
   alertas?: Prisma.AlertaUncheckedUpdateManyWithoutPredioNestedInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutPredioNestedInput
 }
 
 export type PredioCreateWithoutEventosInput = {
@@ -625,6 +654,7 @@ export type PredioCreateWithoutEventosInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeCreateNestedManyWithoutPredioInput
   eventosVigilancia?: Prisma.EventoVigilanciaCreateNestedManyWithoutPredioInput
   alertas?: Prisma.AlertaCreateNestedManyWithoutPredioInput
+  ciclosReproductivos?: Prisma.CicloReproductivoCreateNestedManyWithoutPredioInput
 }
 
 export type PredioUncheckedCreateWithoutEventosInput = {
@@ -639,6 +669,7 @@ export type PredioUncheckedCreateWithoutEventosInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeUncheckedCreateNestedManyWithoutPredioInput
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedCreateNestedManyWithoutPredioInput
   alertas?: Prisma.AlertaUncheckedCreateNestedManyWithoutPredioInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutPredioInput
 }
 
 export type PredioCreateOrConnectWithoutEventosInput = {
@@ -669,6 +700,7 @@ export type PredioUpdateWithoutEventosInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeUpdateManyWithoutPredioNestedInput
   eventosVigilancia?: Prisma.EventoVigilanciaUpdateManyWithoutPredioNestedInput
   alertas?: Prisma.AlertaUpdateManyWithoutPredioNestedInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUpdateManyWithoutPredioNestedInput
 }
 
 export type PredioUncheckedUpdateWithoutEventosInput = {
@@ -683,6 +715,7 @@ export type PredioUncheckedUpdateWithoutEventosInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeUncheckedUpdateManyWithoutPredioNestedInput
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedUpdateManyWithoutPredioNestedInput
   alertas?: Prisma.AlertaUncheckedUpdateManyWithoutPredioNestedInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutPredioNestedInput
 }
 
 export type PredioCreateWithoutTareasInput = {
@@ -697,6 +730,7 @@ export type PredioCreateWithoutTareasInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeCreateNestedManyWithoutPredioInput
   eventosVigilancia?: Prisma.EventoVigilanciaCreateNestedManyWithoutPredioInput
   alertas?: Prisma.AlertaCreateNestedManyWithoutPredioInput
+  ciclosReproductivos?: Prisma.CicloReproductivoCreateNestedManyWithoutPredioInput
 }
 
 export type PredioUncheckedCreateWithoutTareasInput = {
@@ -711,6 +745,7 @@ export type PredioUncheckedCreateWithoutTareasInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeUncheckedCreateNestedManyWithoutPredioInput
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedCreateNestedManyWithoutPredioInput
   alertas?: Prisma.AlertaUncheckedCreateNestedManyWithoutPredioInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutPredioInput
 }
 
 export type PredioCreateOrConnectWithoutTareasInput = {
@@ -741,6 +776,7 @@ export type PredioUpdateWithoutTareasInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeUpdateManyWithoutPredioNestedInput
   eventosVigilancia?: Prisma.EventoVigilanciaUpdateManyWithoutPredioNestedInput
   alertas?: Prisma.AlertaUpdateManyWithoutPredioNestedInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUpdateManyWithoutPredioNestedInput
 }
 
 export type PredioUncheckedUpdateWithoutTareasInput = {
@@ -755,6 +791,7 @@ export type PredioUncheckedUpdateWithoutTareasInput = {
   dispositivosEdge?: Prisma.DispositivoEdgeUncheckedUpdateManyWithoutPredioNestedInput
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedUpdateManyWithoutPredioNestedInput
   alertas?: Prisma.AlertaUncheckedUpdateManyWithoutPredioNestedInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutPredioNestedInput
 }
 
 export type PredioCreateWithoutDispositivosEdgeInput = {
@@ -769,6 +806,7 @@ export type PredioCreateWithoutDispositivosEdgeInput = {
   tareas?: Prisma.TareaCreateNestedManyWithoutPredioInput
   eventosVigilancia?: Prisma.EventoVigilanciaCreateNestedManyWithoutPredioInput
   alertas?: Prisma.AlertaCreateNestedManyWithoutPredioInput
+  ciclosReproductivos?: Prisma.CicloReproductivoCreateNestedManyWithoutPredioInput
 }
 
 export type PredioUncheckedCreateWithoutDispositivosEdgeInput = {
@@ -783,6 +821,7 @@ export type PredioUncheckedCreateWithoutDispositivosEdgeInput = {
   tareas?: Prisma.TareaUncheckedCreateNestedManyWithoutPredioInput
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedCreateNestedManyWithoutPredioInput
   alertas?: Prisma.AlertaUncheckedCreateNestedManyWithoutPredioInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutPredioInput
 }
 
 export type PredioCreateOrConnectWithoutDispositivosEdgeInput = {
@@ -813,6 +852,7 @@ export type PredioUpdateWithoutDispositivosEdgeInput = {
   tareas?: Prisma.TareaUpdateManyWithoutPredioNestedInput
   eventosVigilancia?: Prisma.EventoVigilanciaUpdateManyWithoutPredioNestedInput
   alertas?: Prisma.AlertaUpdateManyWithoutPredioNestedInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUpdateManyWithoutPredioNestedInput
 }
 
 export type PredioUncheckedUpdateWithoutDispositivosEdgeInput = {
@@ -827,6 +867,7 @@ export type PredioUncheckedUpdateWithoutDispositivosEdgeInput = {
   tareas?: Prisma.TareaUncheckedUpdateManyWithoutPredioNestedInput
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedUpdateManyWithoutPredioNestedInput
   alertas?: Prisma.AlertaUncheckedUpdateManyWithoutPredioNestedInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutPredioNestedInput
 }
 
 export type PredioCreateWithoutEventosVigilanciaInput = {
@@ -841,6 +882,7 @@ export type PredioCreateWithoutEventosVigilanciaInput = {
   tareas?: Prisma.TareaCreateNestedManyWithoutPredioInput
   dispositivosEdge?: Prisma.DispositivoEdgeCreateNestedManyWithoutPredioInput
   alertas?: Prisma.AlertaCreateNestedManyWithoutPredioInput
+  ciclosReproductivos?: Prisma.CicloReproductivoCreateNestedManyWithoutPredioInput
 }
 
 export type PredioUncheckedCreateWithoutEventosVigilanciaInput = {
@@ -855,6 +897,7 @@ export type PredioUncheckedCreateWithoutEventosVigilanciaInput = {
   tareas?: Prisma.TareaUncheckedCreateNestedManyWithoutPredioInput
   dispositivosEdge?: Prisma.DispositivoEdgeUncheckedCreateNestedManyWithoutPredioInput
   alertas?: Prisma.AlertaUncheckedCreateNestedManyWithoutPredioInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutPredioInput
 }
 
 export type PredioCreateOrConnectWithoutEventosVigilanciaInput = {
@@ -885,6 +928,7 @@ export type PredioUpdateWithoutEventosVigilanciaInput = {
   tareas?: Prisma.TareaUpdateManyWithoutPredioNestedInput
   dispositivosEdge?: Prisma.DispositivoEdgeUpdateManyWithoutPredioNestedInput
   alertas?: Prisma.AlertaUpdateManyWithoutPredioNestedInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUpdateManyWithoutPredioNestedInput
 }
 
 export type PredioUncheckedUpdateWithoutEventosVigilanciaInput = {
@@ -899,6 +943,7 @@ export type PredioUncheckedUpdateWithoutEventosVigilanciaInput = {
   tareas?: Prisma.TareaUncheckedUpdateManyWithoutPredioNestedInput
   dispositivosEdge?: Prisma.DispositivoEdgeUncheckedUpdateManyWithoutPredioNestedInput
   alertas?: Prisma.AlertaUncheckedUpdateManyWithoutPredioNestedInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutPredioNestedInput
 }
 
 export type PredioCreateWithoutAlertasInput = {
@@ -913,6 +958,7 @@ export type PredioCreateWithoutAlertasInput = {
   tareas?: Prisma.TareaCreateNestedManyWithoutPredioInput
   dispositivosEdge?: Prisma.DispositivoEdgeCreateNestedManyWithoutPredioInput
   eventosVigilancia?: Prisma.EventoVigilanciaCreateNestedManyWithoutPredioInput
+  ciclosReproductivos?: Prisma.CicloReproductivoCreateNestedManyWithoutPredioInput
 }
 
 export type PredioUncheckedCreateWithoutAlertasInput = {
@@ -927,6 +973,7 @@ export type PredioUncheckedCreateWithoutAlertasInput = {
   tareas?: Prisma.TareaUncheckedCreateNestedManyWithoutPredioInput
   dispositivosEdge?: Prisma.DispositivoEdgeUncheckedCreateNestedManyWithoutPredioInput
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedCreateNestedManyWithoutPredioInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUncheckedCreateNestedManyWithoutPredioInput
 }
 
 export type PredioCreateOrConnectWithoutAlertasInput = {
@@ -957,6 +1004,7 @@ export type PredioUpdateWithoutAlertasInput = {
   tareas?: Prisma.TareaUpdateManyWithoutPredioNestedInput
   dispositivosEdge?: Prisma.DispositivoEdgeUpdateManyWithoutPredioNestedInput
   eventosVigilancia?: Prisma.EventoVigilanciaUpdateManyWithoutPredioNestedInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUpdateManyWithoutPredioNestedInput
 }
 
 export type PredioUncheckedUpdateWithoutAlertasInput = {
@@ -971,6 +1019,83 @@ export type PredioUncheckedUpdateWithoutAlertasInput = {
   tareas?: Prisma.TareaUncheckedUpdateManyWithoutPredioNestedInput
   dispositivosEdge?: Prisma.DispositivoEdgeUncheckedUpdateManyWithoutPredioNestedInput
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedUpdateManyWithoutPredioNestedInput
+  ciclosReproductivos?: Prisma.CicloReproductivoUncheckedUpdateManyWithoutPredioNestedInput
+}
+
+export type PredioCreateWithoutCiclosReproductivosInput = {
+  id?: string
+  nombre: string
+  ubicacion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  usuarios?: Prisma.UsuarioCreateNestedManyWithoutPredioInput
+  animales?: Prisma.AnimalCreateNestedManyWithoutPredioInput
+  eventos?: Prisma.EventoCreateNestedManyWithoutPredioInput
+  tareas?: Prisma.TareaCreateNestedManyWithoutPredioInput
+  dispositivosEdge?: Prisma.DispositivoEdgeCreateNestedManyWithoutPredioInput
+  eventosVigilancia?: Prisma.EventoVigilanciaCreateNestedManyWithoutPredioInput
+  alertas?: Prisma.AlertaCreateNestedManyWithoutPredioInput
+}
+
+export type PredioUncheckedCreateWithoutCiclosReproductivosInput = {
+  id?: string
+  nombre: string
+  ubicacion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutPredioInput
+  animales?: Prisma.AnimalUncheckedCreateNestedManyWithoutPredioInput
+  eventos?: Prisma.EventoUncheckedCreateNestedManyWithoutPredioInput
+  tareas?: Prisma.TareaUncheckedCreateNestedManyWithoutPredioInput
+  dispositivosEdge?: Prisma.DispositivoEdgeUncheckedCreateNestedManyWithoutPredioInput
+  eventosVigilancia?: Prisma.EventoVigilanciaUncheckedCreateNestedManyWithoutPredioInput
+  alertas?: Prisma.AlertaUncheckedCreateNestedManyWithoutPredioInput
+}
+
+export type PredioCreateOrConnectWithoutCiclosReproductivosInput = {
+  where: Prisma.PredioWhereUniqueInput
+  create: Prisma.XOR<Prisma.PredioCreateWithoutCiclosReproductivosInput, Prisma.PredioUncheckedCreateWithoutCiclosReproductivosInput>
+}
+
+export type PredioUpsertWithoutCiclosReproductivosInput = {
+  update: Prisma.XOR<Prisma.PredioUpdateWithoutCiclosReproductivosInput, Prisma.PredioUncheckedUpdateWithoutCiclosReproductivosInput>
+  create: Prisma.XOR<Prisma.PredioCreateWithoutCiclosReproductivosInput, Prisma.PredioUncheckedCreateWithoutCiclosReproductivosInput>
+  where?: Prisma.PredioWhereInput
+}
+
+export type PredioUpdateToOneWithWhereWithoutCiclosReproductivosInput = {
+  where?: Prisma.PredioWhereInput
+  data: Prisma.XOR<Prisma.PredioUpdateWithoutCiclosReproductivosInput, Prisma.PredioUncheckedUpdateWithoutCiclosReproductivosInput>
+}
+
+export type PredioUpdateWithoutCiclosReproductivosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  ubicacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usuarios?: Prisma.UsuarioUpdateManyWithoutPredioNestedInput
+  animales?: Prisma.AnimalUpdateManyWithoutPredioNestedInput
+  eventos?: Prisma.EventoUpdateManyWithoutPredioNestedInput
+  tareas?: Prisma.TareaUpdateManyWithoutPredioNestedInput
+  dispositivosEdge?: Prisma.DispositivoEdgeUpdateManyWithoutPredioNestedInput
+  eventosVigilancia?: Prisma.EventoVigilanciaUpdateManyWithoutPredioNestedInput
+  alertas?: Prisma.AlertaUpdateManyWithoutPredioNestedInput
+}
+
+export type PredioUncheckedUpdateWithoutCiclosReproductivosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  ubicacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutPredioNestedInput
+  animales?: Prisma.AnimalUncheckedUpdateManyWithoutPredioNestedInput
+  eventos?: Prisma.EventoUncheckedUpdateManyWithoutPredioNestedInput
+  tareas?: Prisma.TareaUncheckedUpdateManyWithoutPredioNestedInput
+  dispositivosEdge?: Prisma.DispositivoEdgeUncheckedUpdateManyWithoutPredioNestedInput
+  eventosVigilancia?: Prisma.EventoVigilanciaUncheckedUpdateManyWithoutPredioNestedInput
+  alertas?: Prisma.AlertaUncheckedUpdateManyWithoutPredioNestedInput
 }
 
 
@@ -986,6 +1111,7 @@ export type PredioCountOutputType = {
   dispositivosEdge: number
   eventosVigilancia: number
   alertas: number
+  ciclosReproductivos: number
 }
 
 export type PredioCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -996,6 +1122,7 @@ export type PredioCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   dispositivosEdge?: boolean | PredioCountOutputTypeCountDispositivosEdgeArgs
   eventosVigilancia?: boolean | PredioCountOutputTypeCountEventosVigilanciaArgs
   alertas?: boolean | PredioCountOutputTypeCountAlertasArgs
+  ciclosReproductivos?: boolean | PredioCountOutputTypeCountCiclosReproductivosArgs
 }
 
 /**
@@ -1057,6 +1184,13 @@ export type PredioCountOutputTypeCountAlertasArgs<ExtArgs extends runtime.Types.
   where?: Prisma.AlertaWhereInput
 }
 
+/**
+ * PredioCountOutputType without action
+ */
+export type PredioCountOutputTypeCountCiclosReproductivosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CicloReproductivoWhereInput
+}
+
 
 export type PredioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1071,6 +1205,7 @@ export type PredioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   dispositivosEdge?: boolean | Prisma.Predio$dispositivosEdgeArgs<ExtArgs>
   eventosVigilancia?: boolean | Prisma.Predio$eventosVigilanciaArgs<ExtArgs>
   alertas?: boolean | Prisma.Predio$alertasArgs<ExtArgs>
+  ciclosReproductivos?: boolean | Prisma.Predio$ciclosReproductivosArgs<ExtArgs>
   _count?: boolean | Prisma.PredioCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["predio"]>
 
@@ -1107,6 +1242,7 @@ export type PredioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   dispositivosEdge?: boolean | Prisma.Predio$dispositivosEdgeArgs<ExtArgs>
   eventosVigilancia?: boolean | Prisma.Predio$eventosVigilanciaArgs<ExtArgs>
   alertas?: boolean | Prisma.Predio$alertasArgs<ExtArgs>
+  ciclosReproductivos?: boolean | Prisma.Predio$ciclosReproductivosArgs<ExtArgs>
   _count?: boolean | Prisma.PredioCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PredioIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1122,6 +1258,7 @@ export type $PredioPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     dispositivosEdge: Prisma.$DispositivoEdgePayload<ExtArgs>[]
     eventosVigilancia: Prisma.$EventoVigilanciaPayload<ExtArgs>[]
     alertas: Prisma.$AlertaPayload<ExtArgs>[]
+    ciclosReproductivos: Prisma.$CicloReproductivoPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1530,6 +1667,7 @@ export interface Prisma__PredioClient<T, Null = never, ExtArgs extends runtime.T
   dispositivosEdge<T extends Prisma.Predio$dispositivosEdgeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Predio$dispositivosEdgeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DispositivoEdgePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   eventosVigilancia<T extends Prisma.Predio$eventosVigilanciaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Predio$eventosVigilanciaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventoVigilanciaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   alertas<T extends Prisma.Predio$alertasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Predio$alertasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AlertaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ciclosReproductivos<T extends Prisma.Predio$ciclosReproductivosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Predio$ciclosReproductivosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CicloReproductivoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2122,6 +2260,30 @@ export type Predio$alertasArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.AlertaScalarFieldEnum | Prisma.AlertaScalarFieldEnum[]
+}
+
+/**
+ * Predio.ciclosReproductivos
+ */
+export type Predio$ciclosReproductivosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CicloReproductivo
+   */
+  select?: Prisma.CicloReproductivoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CicloReproductivo
+   */
+  omit?: Prisma.CicloReproductivoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CicloReproductivoInclude<ExtArgs> | null
+  where?: Prisma.CicloReproductivoWhereInput
+  orderBy?: Prisma.CicloReproductivoOrderByWithRelationInput | Prisma.CicloReproductivoOrderByWithRelationInput[]
+  cursor?: Prisma.CicloReproductivoWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CicloReproductivoScalarFieldEnum | Prisma.CicloReproductivoScalarFieldEnum[]
 }
 
 /**

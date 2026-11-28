@@ -73,12 +73,14 @@ export interface ResumenReporte {
     realizados: number;
     porTipo: {
       ENCASTE: number;
+      PARTO: number;
       ESQUILA: number;
       ATENCION_SANITARIA: number;
       OTRO: number;
     };
     animalesAtendidosPorTipo: {
       ENCASTE: number;
+      PARTO: number;
       ESQUILA: number;
       ATENCION_SANITARIA: number;
       OTRO: number;
@@ -306,9 +308,10 @@ export async function obtenerResumenReporte(
     .sort((a, b) => b.cantidad - a.cantidad || a.raza.localeCompare(b.raza));
 
   // ── 2. Eventos productivos y sanitarios ─────────────────────────────────
-  const eventosPorTipo = { ENCASTE: 0, ESQUILA: 0, ATENCION_SANITARIA: 0, OTRO: 0 };
+  const eventosPorTipo = { ENCASTE: 0, PARTO: 0, ESQUILA: 0, ATENCION_SANITARIA: 0, OTRO: 0 };
   const animalesUnicos = {
     ENCASTE: new Set<string>(),
+    PARTO: new Set<string>(),
     ESQUILA: new Set<string>(),
     ATENCION_SANITARIA: new Set<string>(),
     OTRO: new Set<string>(),
@@ -456,6 +459,7 @@ export async function obtenerResumenReporte(
       porTipo: eventosPorTipo,
       animalesAtendidosPorTipo: {
         ENCASTE: animalesUnicos.ENCASTE.size,
+        PARTO: animalesUnicos.PARTO.size,
         ESQUILA: animalesUnicos.ESQUILA.size,
         ATENCION_SANITARIA: animalesUnicos.ATENCION_SANITARIA.size,
         OTRO: animalesUnicos.OTRO.size,

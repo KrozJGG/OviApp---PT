@@ -64,7 +64,9 @@ export const ModelName = {
   TareaAnimal: 'TareaAnimal',
   DispositivoEdge: 'DispositivoEdge',
   EventoVigilancia: 'EventoVigilancia',
-  Alerta: 'Alerta'
+  Alerta: 'Alerta',
+  CicloReproductivo: 'CicloReproductivo',
+  CriaParto: 'CriaParto'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -283,6 +285,47 @@ export const AlertaScalarFieldEnum = {
 } as const
 
 export type AlertaScalarFieldEnum = (typeof AlertaScalarFieldEnum)[keyof typeof AlertaScalarFieldEnum]
+
+
+export const CicloReproductivoScalarFieldEnum = {
+  id: 'id',
+  idPredio: 'idPredio',
+  idMadre: 'idMadre',
+  idPadre: 'idPadre',
+  idCreador: 'idCreador',
+  tipoEncaste: 'tipoEncaste',
+  fechaEncaste: 'fechaEncaste',
+  fechaPartoEstimada: 'fechaPartoEstimada',
+  estado: 'estado',
+  observaciones: 'observaciones',
+  idEventoEncaste: 'idEventoEncaste',
+  idEventoParto: 'idEventoParto',
+  encasteConfirmadoEn: 'encasteConfirmadoEn',
+  idConfirmadorEncaste: 'idConfirmadorEncaste',
+  fechaParto: 'fechaParto',
+  diasGestacion: 'diasGestacion',
+  observacionesParto: 'observacionesParto',
+  idRegistradorParto: 'idRegistradorParto',
+  motivoCancelacion: 'motivoCancelacion',
+  canceladoEn: 'canceladoEn',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CicloReproductivoScalarFieldEnum = (typeof CicloReproductivoScalarFieldEnum)[keyof typeof CicloReproductivoScalarFieldEnum]
+
+
+export const CriaPartoScalarFieldEnum = {
+  id: 'id',
+  idCiclo: 'idCiclo',
+  idAnimal: 'idAnimal',
+  orden: 'orden',
+  pesoNacerKg: 'pesoNacerKg',
+  vigor: 'vigor',
+  createdAt: 'createdAt'
+} as const
+
+export type CriaPartoScalarFieldEnum = (typeof CriaPartoScalarFieldEnum)[keyof typeof CriaPartoScalarFieldEnum]
 
 
 export const SortOrder = {

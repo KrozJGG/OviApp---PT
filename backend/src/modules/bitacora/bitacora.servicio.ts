@@ -205,6 +205,38 @@ export async function agregarNota(
   });
 }
 
+/**
+ * Registro append-only de eventos del ciclo reproductivo (encaste, confirmacion,
+ * parto o cancelacion) en la bitacora de cada animal involucrado.
+ */
+export async function registrarEventoReproductivoEnAnimales(
+  tx: TX,
+  args: {
+    idAnimales: string[];
+    idUsuario: string;
+    titulo: string;
+    descripcion: string | null;
+    datos: Record<string, unknown>;
+    idEvento?: string | null;
+    fechaEvento: Date;
+  },
+): Promise<void> {
+  if (args.idAnimales.length === 0) return;
+
+  await tx.bitacoraEntrada.createMany({
+    data: args.idAnimales.map((idAnimal) => ({
+      idAnimal,
+      idUsuario: args.idUsuario,
+      tipo: 'EVENTO' as const,
+      idEvento: args.idEvento ?? null,
+      titulo: args.titulo,
+      descripcion: args.descripcion,
+      datos: args.datos as never,
+      fechaEvento: args.fechaEvento,
+    })),
+  });
+}
+
 // ─── Etiquetas legibles ──────────────────────────────────────────────────────
 // La bitacora la lee un productor en terreno, no un desarrollador: las entradas
 // se guardan ya redactadas en espanol para que la app solo tenga que mostrarlas.
@@ -234,6 +266,7 @@ function etiquetaMotivo(motivo: string): string {
 
 const ETIQUETAS_EVENTO: Record<TipoEvento, string> = {
   ENCASTE: 'Encaste',
+  PARTO: 'Parto',
   ESQUILA: 'Esquila',
   ATENCION_SANITARIA: 'Atencion sanitaria',
   OTRO: 'Evento del predio',

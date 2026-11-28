@@ -75,17 +75,63 @@ class EntradaResumida {
       );
 }
 
+/// Ciclo reproductivo vigente (ACTIVO o PROGRAMADO) asociado al animal en su ficha.
+class CicloReproductivoResumen {
+  const CicloReproductivoResumen({
+    required this.id,
+    required this.estado,
+    required this.rolAnimal,
+    required this.tipoEncaste,
+    required this.fechaEncaste,
+    required this.fechaPartoEstimada,
+    required this.diasTranscurridos,
+    this.parejaId,
+    this.parejaOreja,
+  });
+
+  final String id;
+  final String estado;
+  final String rolAnimal;
+  final String tipoEncaste;
+  final DateTime fechaEncaste;
+  final DateTime fechaPartoEstimada;
+  final int diasTranscurridos;
+  final String? parejaId;
+  final String? parejaOreja;
+
+  bool get estaProgramado => estado == 'PROGRAMADO';
+
+  factory CicloReproductivoResumen.desdeJson(Map<String, dynamic> j) {
+    final pareja = j['pareja'] is Map<String, dynamic>
+        ? j['pareja'] as Map<String, dynamic>
+        : null;
+    return CicloReproductivoResumen(
+      id: (j['id'] as String?) ?? '',
+      estado: (j['estado'] as String?) ?? 'ACTIVO',
+      rolAnimal: (j['rolAnimal'] as String?) ?? 'MADRE',
+      tipoEncaste: (j['tipoEncaste'] as String?) ?? 'MONTA_NATURAL',
+      fechaEncaste: fechaDe(j['fechaEncaste']),
+      fechaPartoEstimada: fechaSoloDe(j['fechaPartoEstimada']),
+      diasTranscurridos: enteroNulo(j['diasTranscurridos']) ?? 0,
+      parejaId: pareja?['id'] as String?,
+      parejaOreja: pareja?['numeroOreja'] as String?,
+    );
+  }
+}
+
 /// Ficha completa: el animal más quién lo registró y sus últimos movimientos.
 class FichaAnimal {
   const FichaAnimal({
     required this.animal,
     required this.registrador,
     required this.ultimasEntradas,
+    this.ciclosReproductivosActivos = const [],
   });
 
   final Animal animal;
   final Referencia? registrador;
   final List<EntradaResumida> ultimasEntradas;
+  final List<CicloReproductivoResumen> ciclosReproductivosActivos;
 
   factory FichaAnimal.desdeJson(Map<String, dynamic> j) => FichaAnimal(
         animal: Animal.desdeJson(j),
@@ -94,6 +140,11 @@ class FichaAnimal {
             .whereType<Map<String, dynamic>>()
             .map(EntradaResumida.desdeJson)
             .toList(growable: false),
+        ciclosReproductivosActivos:
+            (j['ciclosReproductivosActivos'] as List<dynamic>? ?? const [])
+                .whereType<Map<String, dynamic>>()
+                .map(CicloReproductivoResumen.desdeJson)
+                .toList(growable: false),
       );
 }
 
