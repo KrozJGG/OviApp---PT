@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/vigilancia/vigilancia_proveedores.dart';
+import '../../features/vigilancia/widgets/barra_conteo_en_vivo.dart';
 import '../proveedores.dart';
 import '../tema/ovi_colores.dart';
 import '../widgets/aviso_datos_en_cache.dart';
@@ -30,9 +31,24 @@ class ShellPrincipal extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final hayAlertasPendientes =
         (ref.watch(alertasPendientesProvider).valueOrNull?.isNotEmpty) ?? false;
+    final ubicacion = GoRouterState.of(context).uri.path;
+    final ocultarBarraSuperior = ubicacion.startsWith('/vigilancia/vivo');
 
     return Scaffold(
-      body: navegacion,
+      body: Column(
+        children: [
+          if (!ocultarBarraSuperior) const BarraConteoEnVivo(),
+          Expanded(
+            child: ocultarBarraSuperior
+                ? navegacion
+                : MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: navegacion,
+                  ),
+          ),
+        ],
+      ),
       // El aviso de «datos del caché» va encima de la barra y no arriba de la
       // pantalla: asi no compite con la barra de estado ni con el padding que
       // cada pantalla ya calcula por su cuenta.

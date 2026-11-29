@@ -7,18 +7,82 @@ import '../../core/formato.dart';
 import '../../core/proveedores.dart';
 import '../../core/red/api.dart';
 import '../../core/red/cliente_api.dart';
+import '../../core/red/json.dart';
 import '../../core/red/paginado.dart';
 import 'datos/acceso_stream.dart';
 import 'datos/alerta.dart';
 import 'datos/region_interes.dart';
 
+/// Actualización instantánea de conteo recibida por Socket.IO (`vigilancia:conteo`).
+class ConteoTiempoReal {
+  const ConteoTiempoReal({
+    required this.idDispositivo,
+    required this.conteoEsperado,
+    required this.enLinea,
+    this.conteoDetectado,
+    this.ultimoHeartbeat,
+  });
+
+  final String idDispositivo;
+  final int? conteoDetectado;
+  final int conteoEsperado;
+  final bool enLinea;
+  final DateTime? ultimoHeartbeat;
+
+  factory ConteoTiempoReal.desdeJson(Map<String, dynamic> j) => ConteoTiempoReal(
+        idDispositivo: (j['idDispositivo'] as String?) ?? '',
+        conteoDetectado: enteroNulo(j['conteoDetectado']),
+        conteoEsperado: enteroNulo(j['conteoEsperado']) ?? 0,
+        enLinea: (j['enLinea'] as bool?) ?? true,
+        ultimoHeartbeat: fechaNulaDe(j['ultimoHeartbeat']),
+      );
+}
+
+final conteoWsPorDispositivoProvider =
+    StateProvider<Map<String, ConteoTiempoReal>>((ref) => const {});
+
 /// IF2-SAL — estado del dispositivo edge y último conteo detectado.
-/// Se refresca cada 5 s para reflejar los heartbeats del ia-engine (< 10 s).
+/// Se refresca cada 15 s como respaldo; entre tanto, Socket.IO actualiza el
+/// conteo al instante vía [conteoWsPorDispositivoProvider].
 final estadoVigilanciaProvider = FutureProvider.autoDispose<EstadoVigilancia>((ref) async {
-  final timer = Timer(const Duration(seconds: 5), ref.invalidateSelf);
+  final timer = Timer(const Duration(seconds: 15), ref.invalidateSelf);
   ref.onDispose(timer.cancel);
   final json = await ref.watch(dioProvider).traerMapa('/vigilancia/estado');
   return EstadoVigilancia.desdeJson(json);
+});
+
+/// Combina el estado base HTTP con los eventos en tiempo real de Socket.IO para
+/// actualizar la barra fija y Vigilancia sin parpadeos de carga.
+final estadoVigilanciaEnVivoProvider =
+    Provider.autoDispose<AsyncValue<EstadoVigilancia>>((ref) {
+  final base = ref.watch(estadoVigilanciaProvider);
+  final enVivo = ref.watch(conteoWsPorDispositivoProvider);
+
+  return base.whenData((estado) {
+    if (enVivo.isEmpty) return estado;
+    final dispositivos = estado.dispositivos.map((d) {
+      final ws = enVivo[d.id];
+      if (ws == null) return d;
+      // Solo aplica el evento Socket.IO si es al menos tan reciente como el HTTP.
+      final hbBase = d.ultimoHeartbeat;
+      final hbWs = ws.ultimoHeartbeat;
+      if (ws.enLinea && hbBase != null && hbWs != null && hbWs.isBefore(hbBase)) {
+        return d;
+      }
+      return DispositivoEdge(
+        id: d.id,
+        nombre: d.nombre,
+        enLinea: ws.enLinea,
+        ultimoHeartbeat: ws.enLinea ? (hbWs ?? d.ultimoHeartbeat) : null,
+        ultimoConteo: ws.conteoDetectado ?? d.ultimoConteo,
+        conteoEsperado: ws.conteoEsperado,
+        regionInteres: d.regionInteres,
+        regionInteresUpdatedAt: d.regionInteresUpdatedAt,
+      );
+    }).toList(growable: false);
+
+    return EstadoVigilancia(dispositivos: dispositivos);
+  });
 });
 
 /// Alertas actualmente PENDIENTE del predio. Se actualiza al instante via Socket.IO

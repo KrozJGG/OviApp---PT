@@ -9,8 +9,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'core/alertas_tiempo_real/coordinador_alertas_realtime.dart';
+import 'core/alertas_tiempo_real/notificaciones_locales.dart';
+import 'core/alertas_tiempo_real/servicio_alarma_desaparicion.dart';
 import 'core/router/rutas.dart';
 import 'core/tema/ovi_tema.dart';
+import 'features/vigilancia/widgets/modal_alarma_desaparicion.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,33 +44,51 @@ class OviApp extends ConsumerStatefulWidget {
 }
 
 class _OviAppState extends ConsumerState<OviApp> {
-  StreamSubscription<String>? _subNotificaciones;
+  StreamSubscription<AccionNotificacion>? _subNotificaciones;
 
   @override
   void initState() {
     super.initState();
     final notificaciones = ref.read(notificacionesLocalesProvider);
-    _subNotificaciones = notificaciones.alTocarRuta.listen(_navegarDesdeNotificacion);
+    _subNotificaciones = notificaciones.alTocarAccion.listen(_manejarAccionNotificacion);
     unawaited(_revisarLanzamientoDesdeNotificacion());
   }
 
   Future<void> _revisarLanzamientoDesdeNotificacion() async {
-    final ruta = await ref
+    final accion = await ref
         .read(notificacionesLocalesProvider)
-        .rutaDeLanzamientoInicial();
-    if (ruta != null && mounted) {
+        .accionDeLanzamientoInicial();
+    if (accion != null && mounted) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _navegarDesdeNotificacion(ruta);
+        if (mounted) _manejarAccionNotificacion(accion);
       });
     }
   }
 
-  void _navegarDesdeNotificacion(String ruta) {
+  void _manejarAccionNotificacion(AccionNotificacion accion) {
     final router = ref.read(routerProvider);
-    if (ruta == '/vigilancia') {
+    if (accion.esDesaparicion) {
+      unawaited(
+        ref.read(alarmaDesaparicionProvider.notifier).activar(
+              AlarmaDesaparicionActiva(
+                alertaId: accion.alertaId ?? 'alerta-desaparicion',
+                idDispositivo: accion.idDispositivo ?? '',
+                nombreDispositivo: accion.nombreDispositivo ?? 'Cámara del predio',
+                conteoDetectado: 0,
+                conteoEsperado: 0,
+                descripcion: 'Faltan ovejas en el monitoreo.',
+                fechaDeteccion: DateTime.now(),
+              ),
+            ),
+      );
+      router.goNamed(Rutas.vigilancia);
+      return;
+    }
+
+    if (accion.ruta == '/vigilancia') {
       router.goNamed(Rutas.vigilancia);
     } else {
-      router.go(ruta);
+      router.go(accion.ruta);
     }
   }
 
@@ -106,7 +127,12 @@ class _OviAppState extends ConsumerState<OviApp> {
         );
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: escala),
-          child: hijo!,
+          child: Stack(
+            children: [
+              hijo!,
+              const OverlayAlarmaDesaparicion(),
+            ],
+          ),
         );
       },
     );

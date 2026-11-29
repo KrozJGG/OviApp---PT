@@ -559,5 +559,49 @@ describe('Vigilancia y conteo de ovejas (IF2-SAL / IF5-ENT)', () => {
         sockAjeno.close();
       }
     });
+
+    it('Socket.IO emite vigilancia:conteo al recibir heartbeat y al desconectar el edge', async () => {
+      const sockProductor = await conectarSocket(e, e.productor.token);
+      const sockAjeno = await conectarSocket(e, e.ajeno.token);
+
+      let recibidoAjeno = false;
+      sockAjeno.on('vigilancia:conteo', () => {
+        recibidoAjeno = true;
+      });
+
+      try {
+        const promConteo = esperarEvento(sockProductor, 'vigilancia:conteo');
+        const h = await edge(e)
+          .post('/edge/heartbeat')
+          .send({ conteoActual: 1, timestamp: HORA_LATIDO });
+        expect(h.status).toBe(204);
+
+        const evConteo = await promConteo;
+        expect(evConteo).toMatchObject({
+          idDispositivo: e.dispositivoEdge.id,
+          conteoDetectado: 1,
+          conteoEsperado: 1,
+          enLinea: true,
+        });
+        expect(evConteo.ultimoHeartbeat).toBeTruthy();
+
+        const promDesconexion = esperarEvento(sockProductor, 'vigilancia:conteo');
+        const desc = await edge(e).post('/edge/desconexion').send();
+        expect(desc.status).toBe(204);
+
+        const evDesc = await promDesconexion;
+        expect(evDesc).toMatchObject({
+          idDispositivo: e.dispositivoEdge.id,
+          enLinea: false,
+          ultimoHeartbeat: null,
+        });
+
+        await new Promise((r) => setTimeout(r, 100));
+        expect(recibidoAjeno).toBe(false);
+      } finally {
+        sockProductor.close();
+        sockAjeno.close();
+      }
+    });
   });
 });

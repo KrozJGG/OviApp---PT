@@ -72,6 +72,14 @@ export async function registrarHeartbeat(
     where: { idPredio: edge.idPredio, estado: 'ACTIVO' },
   });
 
+  emitirAPredio(edge.idPredio, 'vigilancia:conteo', {
+    idDispositivo: edge.idDispositivo,
+    conteoDetectado: datos.conteoActual,
+    conteoEsperado: animalesActivos,
+    enLinea: true,
+    ultimoHeartbeat: ahora.toISOString(),
+  });
+
   await evaluadorAlertasService.evaluarConteo({
     idDispositivoEdge: edge.idDispositivo,
     idPredio: edge.idPredio,
@@ -121,6 +129,14 @@ export async function desconectarDispositivo(idDispositivo: string): Promise<voi
 
   const animalesActivos = await prisma.animal.count({
     where: { idPredio: dispositivo.idPredio, estado: 'ACTIVO' },
+  });
+
+  emitirAPredio(dispositivo.idPredio, 'vigilancia:conteo', {
+    idDispositivo,
+    conteoDetectado: dispositivo.ultimoConteo,
+    conteoEsperado: animalesActivos,
+    enLinea: false,
+    ultimoHeartbeat: null,
   });
 
   await prisma.eventoVigilancia.create({

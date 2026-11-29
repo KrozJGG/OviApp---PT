@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/alertas_tiempo_real/preferencias_alertas.dart';
 import '../../../core/formato.dart';
 import '../../../core/router/rutas.dart';
 import '../../../core/tema/ovi_colores.dart';
@@ -22,8 +23,9 @@ class PantallaVigilancia extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final estado = ref.watch(estadoVigilanciaProvider);
+    final estado = ref.watch(estadoVigilanciaEnVivoProvider);
     final alertasPendientes = ref.watch(alertasPendientesProvider);
+    final pausadas = ref.watch(alertasPausadasProvider);
     final esProductor = ref.watch(esProductorProvider);
 
     return Scaffold(
@@ -52,6 +54,44 @@ class PantallaVigilancia extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
           children: [
+            if (pausadas)
+              Container(
+                margin: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: OviColores.advertenciaFondo,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: OviColores.advertencia),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.notifications_off_rounded,
+                      color: Color(0xFFB45309),
+                    ),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Text(
+                        'Alertas pausadas en este teléfono (modo emergencia).',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF92400E),
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => ref
+                          .read(alertasPausadasProvider.notifier)
+                          .establecer(false),
+                      child: const Text('Reactivar'),
+                    ),
+                  ],
+                ),
+              ),
             if (alertasPendientes.valueOrNull case final pendientes?
                 when pendientes.isNotEmpty)
               for (final alerta in pendientes)
@@ -59,7 +99,8 @@ class PantallaVigilancia extends ConsumerWidget {
             OviAsync<EstadoVigilancia>(
               valor: estado,
               alReintentar: () => ref.invalidate(estadoVigilanciaProvider),
-              enDatos: (e) => _TarjetaEstado(estado: e, esProductor: esProductor),
+              enDatos: (e) =>
+                  _TarjetaEstado(estado: e, esProductor: esProductor),
             ),
             const SizedBox(height: 16),
             OviTarjeta(
@@ -126,10 +167,26 @@ class _TarjetaEstado extends StatelessWidget {
     if (d == null) {
       return const OviEstadoVacio(
         mensaje: 'No hay cámaras registradas',
-        detalle: 'El predio todavía no tiene un dispositivo de detección asociado.',
+        detalle:
+            'El predio todavía no tiene un dispositivo de detección asociado.',
         icono: Icons.videocam_off_outlined,
       );
     }
+
+    final detectadas = d.ultimoConteo;
+    final esperadas = d.conteoEsperado;
+    final faltantes = (detectadas != null && esperadas != null)
+        ? (esperadas - detectadas)
+        : 0;
+    final hayDeficit = faltantes > 0;
+    final esNormal = detectadas != null && esperadas != null && !hayDeficit;
+
+    final Color fondoDetectadas = detectadas == null
+        ? OviColores.neutroFondo
+        : (hayDeficit ? OviColores.peligroFondo : OviColores.exitoFondo);
+    final Color tintaDetectadas = detectadas == null
+        ? OviColores.textoSecundario
+        : (hayDeficit ? const Color(0xFFC2381C) : const Color(0xFF15803D));
 
     return OviTarjeta(
       child: Column(
@@ -148,6 +205,132 @@ class _TarjetaEstado extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
+
+          // ── Panel comparativo destacado: Detectadas vs. Activas ──────────
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    color: fondoDetectadas,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: hayDeficit
+                          ? OviColores.peligro.withValues(alpha: 0.45)
+                          : (esNormal
+                                ? OviColores.exito.withValues(alpha: 0.45)
+                                : OviColores.borde),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        detectadas == null ? '—' : '$detectadas',
+                        style: TextStyle(
+                          fontSize: 38,
+                          fontWeight: FontWeight.w800,
+                          height: 1.05,
+                          color: tintaDetectadas,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Ovejas detectadas',
+                        textAlign: TextAlign.center,
+                        style: texto.bodySmall?.copyWith(
+                          color: tintaDetectadas,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    color: OviColores.superficie,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: OviColores.borde),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        esperadas == null ? '—' : '$esperadas',
+                        style: const TextStyle(
+                          fontSize: 38,
+                          fontWeight: FontWeight.w800,
+                          height: 1.05,
+                          color: OviColores.primaryDark,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Activas en rebaño',
+                        textAlign: TextAlign.center,
+                        style: texto.bodySmall?.copyWith(
+                          color: OviColores.primaryDark,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (esNormal || hayDeficit) ...[
+            const SizedBox(height: 10),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: hayDeficit
+                    ? OviColores.peligroFondo
+                    : OviColores.exitoFondo,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    hayDeficit
+                        ? Icons.warning_amber_rounded
+                        : Icons.verified_rounded,
+                    size: 17,
+                    color: hayDeficit
+                        ? const Color(0xFFC2381C)
+                        : const Color(0xFF15803D),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    hayDeficit
+                        ? (faltantes == 1
+                              ? 'Falta 1 oveja en el encuadre'
+                              : 'Faltan $faltantes ovejas en el encuadre')
+                        : 'Rebaño completo en cámara',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: hayDeficit
+                          ? const Color(0xFFC2381C)
+                          : const Color(0xFF15803D),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -160,29 +343,20 @@ class _TarjetaEstado extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: _Dato(
-                  etiqueta: 'Ovejas detectadas',
-                  valor: d.ultimoConteo == null ? '—' : '${d.ultimoConteo}',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Zona de detección', style: texto.bodySmall),
+                    const SizedBox(height: 4),
+                    OviChip(
+                      texto: d.resumenRoi,
+                      tono: d.tieneRoi ? TonoChip.info : TonoChip.neutro,
+                      icono: d.tieneRoi
+                          ? Icons.crop_free_rounded
+                          : Icons.fullscreen_rounded,
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              const Expanded(
-                child: _Dato(
-                  etiqueta: 'Zona de detección',
-                  valor: '',
-                  ocultarValor: true,
-                ),
-              ),
-              OviChip(
-                texto: d.resumenRoi,
-                tono: d.tieneRoi ? TonoChip.info : TonoChip.neutro,
-                icono: d.tieneRoi
-                    ? Icons.crop_free_rounded
-                    : Icons.fullscreen_rounded,
               ),
             ],
           ),
@@ -236,15 +410,10 @@ class _TarjetaEstado extends StatelessWidget {
 }
 
 class _Dato extends StatelessWidget {
-  const _Dato({
-    required this.etiqueta,
-    required this.valor,
-    this.ocultarValor = false,
-  });
+  const _Dato({required this.etiqueta, required this.valor});
 
   final String etiqueta;
   final String valor;
-  final bool ocultarValor;
 
   @override
   Widget build(BuildContext context) {
@@ -253,10 +422,8 @@ class _Dato extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(etiqueta, style: texto.bodySmall),
-        if (!ocultarValor) ...[
-          const SizedBox(height: 2),
-          Text(valor, style: texto.titleSmall),
-        ],
+        const SizedBox(height: 2),
+        Text(valor, style: texto.titleSmall),
       ],
     );
   }

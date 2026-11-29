@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/alertas_tiempo_real/preferencias_alertas.dart';
 import '../../../core/formato.dart';
 import '../../../core/router/rutas.dart';
 import '../../../core/tema/ovi_colores.dart';
@@ -19,6 +20,7 @@ class PantallaMas extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final usuario = ref.watch(usuarioActualProvider);
     final esProductor = ref.watch(esProductorProvider);
+    final alertasPausadas = ref.watch(alertasPausadasProvider);
     final texto = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -106,6 +108,43 @@ class PantallaMas extends ConsumerWidget {
             ),
             const SizedBox(height: 14),
           ],
+
+          // Modo emergencia de alertas (disponible para Productor y Trabajador).
+          OviTarjeta(
+            padding: EdgeInsets.zero,
+            child: SwitchListTile(
+              value: alertasPausadas,
+              onChanged: (valor) {
+                ref.read(alertasPausadasProvider.notifier).establecer(valor);
+                mostrarMensaje(
+                  context,
+                  valor
+                      ? 'Alertas pausadas en este teléfono.'
+                      : 'Alertas reactivadas en este teléfono.',
+                );
+              },
+              secondary: Icon(
+                alertasPausadas
+                    ? Icons.notifications_off_rounded
+                    : Icons.notifications_active_outlined,
+                color: alertasPausadas ? OviColores.advertencia : OviColores.primary,
+              ),
+              title: Row(
+                children: [
+                  const Expanded(child: Text('Pausar alertas en este teléfono')),
+                  const SizedBox(width: 8),
+                  OviChip(
+                    texto: alertasPausadas ? 'Pausadas' : 'Activas',
+                    tono: alertasPausadas ? TonoChip.advertencia : TonoChip.exito,
+                  ),
+                ],
+              ),
+              subtitle: const Text(
+                'Modo emergencia: silencia notificaciones, alarma sonora y aviso en pantalla sin descartar la alerta en el sistema.',
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
 
           OviTarjeta(
             padding: EdgeInsets.zero,

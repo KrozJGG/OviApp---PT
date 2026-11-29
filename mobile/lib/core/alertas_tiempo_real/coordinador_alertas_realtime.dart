@@ -10,22 +10,22 @@ import '../../features/vigilancia/vigilancia_proveedores.dart';
 import '../config/conf_global.dart';
 import '../proveedores.dart';
 import 'notificaciones_locales.dart';
+import 'preferencias_alertas.dart';
+import 'servicio_alarma_desaparicion.dart';
 import 'tarea_segundo_plano.dart';
 
-final notificacionesLocalesProvider = Provider<NotificacionesLocales>((ref) {
-  final servicio = NotificacionesLocales();
-  ref.onDispose(servicio.cerrar);
-  return servicio;
-});
-
-/// Coordina la conexion Socket.IO de alertas en tiempo real segun la plataforma:
-/// - Android: arranca/detiene el Foreground Service (`flutter_foreground_task`)
-///   para mantener la escucha viva con la app minimizada o pantalla bloqueada.
-/// - iOS / Web / Desktop: mantiene un cliente Socket.IO en primer plano sin
-///   invocar APIs exclusivas de Android.
+/// Coordina la conexión Socket.IO de alertas y conteo en tiempo real:
+/// - Android: arranca/detiene el Foreground Service (`flutter_foreground_task`).
+/// - iOS / Web / Desktop: mantiene cliente Socket.IO en primer plano.
+///
+/// Diferencia los 3 niveles de alerta (inicial, posible oclusión y desaparición
+/// persistente con alarma + modal bloqueante) y respeta la pausa de emergencia.
 class CoordinadorAlertasRealtime {
   CoordinadorAlertasRealtime(this._ref) {
-    _subToken = _ref.read(clienteApiProvider).tokenRenovado.listen(_sincronizarToken);
+    _subToken = _ref
+        .read(clienteApiProvider)
+        .tokenRenovado
+        .listen(_sincronizarToken);
   }
 
   final Ref _ref;
@@ -38,7 +38,12 @@ class CoordinadorAlertasRealtime {
   bool get _esAndroid =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  Future<void> sincronizarConSesion(String? idUsuario, String? accessToken) async {
+  bool get _alertasPausadas => _ref.read(alertasPausadasProvider);
+
+  Future<void> sincronizarConSesion(
+    String? idUsuario,
+    String? accessToken,
+  ) async {
     if (idUsuario == null || accessToken == null || accessToken.isEmpty) {
       await detener();
       return;
@@ -64,6 +69,8 @@ class CoordinadorAlertasRealtime {
 
   Future<void> detener() async {
     _idUsuarioActivo = null;
+    await _ref.read(alarmaDesaparicionProvider.notifier).detener();
+    _ref.read(conteoWsPorDispositivoProvider.notifier).state = const {};
 
     if (_esAndroid) {
       if (_callbackRegistrado) {
@@ -82,6 +89,20 @@ class CoordinadorAlertasRealtime {
     await _ref.read(notificacionesLocalesProvider).cancelarTodas();
   }
 
+  Future<void> sincronizarPausa(bool pausadas) async {
+    if (!_esAndroid || _idUsuarioActivo == null) return;
+    await FlutterForegroundTask.saveData(
+      key: ClavesTareaAlertas.alertasPausadas,
+      value: pausadas,
+    );
+    if (await FlutterForegroundTask.isRunningService) {
+      FlutterForegroundTask.sendDataToTask({
+        'tipo': 'actualizar_pausa',
+        'pausadas': pausadas,
+      });
+    }
+  }
+
   Future<void> _iniciarServicioAndroid(String accessToken) async {
     if (!_androidInicializado) {
       FlutterForegroundTask.init(
@@ -89,7 +110,7 @@ class CoordinadorAlertasRealtime {
           channelId: 'oviapp_monitoreo_activo',
           channelName: 'Monitoreo activo de OviApp',
           channelDescription:
-              'Mantiene activa la recepción de alertas del rebaño en red local.',
+              'Mantiene activa la recepción de alertas y conteo del rebaño en red local.',
           onlyAlertOnce: true,
           channelImportance: NotificationChannelImportance.LOW,
           priority: NotificationPriority.LOW,
@@ -126,11 +147,19 @@ class CoordinadorAlertasRealtime {
       key: ClavesTareaAlertas.accessToken,
       value: accessToken,
     );
+    await FlutterForegroundTask.saveData(
+      key: ClavesTareaAlertas.alertasPausadas,
+      value: _alertasPausadas,
+    );
 
     if (await FlutterForegroundTask.isRunningService) {
       FlutterForegroundTask.sendDataToTask({
         'tipo': 'actualizar_token',
         'accessToken': accessToken,
+      });
+      FlutterForegroundTask.sendDataToTask({
+        'tipo': 'actualizar_pausa',
+        'pausadas': _alertasPausadas,
       });
       return;
     }
@@ -138,7 +167,8 @@ class CoordinadorAlertasRealtime {
     await FlutterForegroundTask.startService(
       serviceId: 9101,
       notificationTitle: 'OviApp: Monitoreo activo',
-      notificationText: 'Conectado a la red del predio para alertas en tiempo real',
+      notificationText:
+          'Conectado a la red del predio para alertas en tiempo real',
       serviceTypes: [ForegroundServiceTypes.dataSync],
       callback: iniciarTareaAlertas,
     );
@@ -160,47 +190,137 @@ class CoordinadorAlertasRealtime {
           .build(),
     );
 
+    socket.on('vigilancia:conteo', (payload) {
+      _manejarConteoEnVivo(payload);
+    });
     socket.on('alerta:nueva', (payload) {
-      _manejarEventoPrimerPlano('alerta:nueva', payload);
+      _manejarEventoAlerta('alerta:nueva', payload, mostrarNotifLocal: !kIsWeb);
     });
     socket.on('alerta:recordatorio', (payload) {
-      _manejarEventoPrimerPlano('alerta:recordatorio', payload);
+      _manejarEventoAlerta(
+        'alerta:recordatorio',
+        payload,
+        mostrarNotifLocal: !kIsWeb,
+      );
     });
     socket.on('alerta:actualizada', (payload) {
-      _manejarEventoPrimerPlano('alerta:actualizada', payload);
+      _manejarEventoAlerta(
+        'alerta:actualizada',
+        payload,
+        mostrarNotifLocal: !kIsWeb,
+      );
     });
 
     _socketPrimerPlano = socket;
     socket.connect();
   }
 
-  void _manejarEventoPrimerPlano(String evento, dynamic payload) {
+  void _manejarConteoEnVivo(dynamic payload) {
     final mapa = payload is Map ? Map<String, dynamic>.from(payload) : null;
-    if (mapa != null && !kIsWeb) {
+    if (mapa == null) return;
+    final conteo = ConteoTiempoReal.desdeJson(mapa);
+    if (conteo.idDispositivo.isEmpty) return;
+
+    final actual = Map<String, ConteoTiempoReal>.of(
+      _ref.read(conteoWsPorDispositivoProvider),
+    );
+    actual[conteo.idDispositivo] = conteo;
+    _ref.read(conteoWsPorDispositivoProvider.notifier).state = actual;
+  }
+
+  void _manejarEventoAlerta(
+    String evento,
+    dynamic payload, {
+    required bool mostrarNotifLocal,
+  }) {
+    final mapa = payload is Map ? Map<String, dynamic>.from(payload) : null;
+    if (mapa != null) {
       final notificaciones = _ref.read(notificacionesLocalesProvider);
       final id = (mapa['id'] as String?) ?? 'alerta-conteo';
+      final pausadas = _alertasPausadas;
 
-      if (evento == 'alerta:nueva' || evento == 'alerta:recordatorio') {
-        final detectadas =
-            (mapa['conteoActualDetectado'] as num?)?.toInt() ??
-            (mapa['conteoDetectado'] as num?)?.toInt();
-        final esperadas =
-            (mapa['conteoActualEsperado'] as num?)?.toInt() ??
-            (mapa['conteoEsperado'] as num?)?.toInt();
-        final cuerpo = (detectadas != null && esperadas != null)
-            ? '$detectadas de $esperadas ovejas detectadas'
-            : ((mapa['descripcion'] as String?) ?? 'Faltan ovejas en el rebaño');
+      if (evento == 'alerta:nueva') {
+        if (!pausadas && mostrarNotifLocal) {
+          final detectadas = (mapa['conteoDetectado'] as num?)?.toInt();
+          final esperadas = (mapa['conteoEsperado'] as num?)?.toInt();
+          final cuerpo = (detectadas != null && esperadas != null)
+              ? '$detectadas de $esperadas ovejas detectadas'
+              : ((mapa['descripcion'] as String?) ??
+                    'Faltan ovejas en el rebaño');
 
-        notificaciones.mostrarAlertaConteo(
-          alertaId: id,
-          titulo: evento == 'alerta:recordatorio'
-              ? 'Recordatorio: Faltan ovejas'
-              : 'Alerta: Faltan ovejas',
-          cuerpo: cuerpo,
-        );
+          notificaciones.mostrarAlertaConteo(
+            alertaId: id,
+            titulo: 'Alerta: Faltan ovejas',
+            cuerpo: cuerpo,
+          );
+        }
+      } else if (evento == 'alerta:recordatorio') {
+        if (!pausadas) {
+          final idDispositivo = (mapa['idDispositivoEdge'] as String?) ?? '';
+          final nombreDisp = mapa['dispositivo'] is Map
+              ? ((mapa['dispositivo'] as Map)['nombre'] as String?) ?? 'Cámara'
+              : 'Cámara';
+          final detectadas =
+              (mapa['conteoActualDetectado'] as num?)?.toInt() ??
+              (mapa['conteoDetectado'] as num?)?.toInt() ??
+              0;
+          final esperadas =
+              (mapa['conteoActualEsperado'] as num?)?.toInt() ??
+              (mapa['conteoEsperado'] as num?)?.toInt() ??
+              0;
+          final fecha =
+              DateTime.tryParse(
+                (mapa['recordatorioEn'] as String?) ??
+                    (mapa['fechaDeteccion'] as String?) ??
+                    '',
+              ) ??
+              DateTime.now();
+
+          unawaited(
+            _ref
+                .read(alarmaDesaparicionProvider.notifier)
+                .activar(
+                  AlarmaDesaparicionActiva(
+                    alertaId: id,
+                    idDispositivo: idDispositivo,
+                    nombreDispositivo: nombreDisp,
+                    conteoDetectado: detectadas,
+                    conteoEsperado: esperadas,
+                    descripcion:
+                        (mapa['descripcion'] as String?) ??
+                        'Faltan ovejas en el monitoreo.',
+                    fechaDeteccion: fecha,
+                  ),
+                ),
+          );
+        }
       } else if (evento == 'alerta:actualizada') {
-        if (mapa['estado'] != 'PENDIENTE' || mapa['normalizadaEn'] != null) {
-          notificaciones.cancelarAlerta(id);
+        final estado = mapa['estado'] as String?;
+        final normalizadaEn = mapa['normalizadaEn'];
+
+        if (estado != 'PENDIENTE' || normalizadaEn != null) {
+          unawaited(
+            _ref
+                .read(alarmaDesaparicionProvider.notifier)
+                .detener(soloSiAlertaId: id),
+          );
+          if (mostrarNotifLocal) {
+            notificaciones.cancelarAlerta(id);
+          }
+        }
+
+        if (estado == 'PENDIENTE' &&
+            normalizadaEn != null &&
+            !pausadas &&
+            mostrarNotifLocal) {
+          final nombreDisp = mapa['dispositivo'] is Map
+              ? ((mapa['dispositivo'] as Map)['nombre'] as String?) ?? 'Cámara'
+              : 'Cámara';
+          notificaciones.mostrarAlertaOclusion(
+            alertaId: id,
+            titulo: 'Posible oclusión: conteo normalizado',
+            cuerpo: '$nombreDisp volvió al conteo esperado.',
+          );
         }
       }
     }
@@ -220,10 +340,21 @@ class CoordinadorAlertasRealtime {
       return;
     }
 
+    if (evento == 'vigilancia:conteo') {
+      _manejarConteoEnVivo(data['payload']);
+      return;
+    }
+
     if (evento == 'alerta:nueva' ||
         evento == 'alerta:recordatorio' ||
         evento == 'alerta:actualizada') {
-      _invalidarProveedoresVigilancia();
+      // En Android el TaskHandler ya disparó la notificación local del sistema;
+      // aquí solo activamos el modal/sonido en primer plano y refrescamos Riverpod.
+      _manejarEventoAlerta(
+        evento as String,
+        data['payload'],
+        mostrarNotifLocal: false,
+      );
     }
   }
 
@@ -267,16 +398,19 @@ class CoordinadorAlertasRealtime {
 final coordinadorAlertasProvider = Provider<CoordinadorAlertasRealtime>((ref) {
   final coordinador = CoordinadorAlertasRealtime(ref);
 
-  ref.listen(
-    sesionProvider,
-    (_, siguiente) {
-      final sesion = siguiente.valueOrNull;
-      unawaited(
-        coordinador.sincronizarConSesion(sesion?.idUsuario, sesion?.accessToken),
-      );
-    },
-    fireImmediately: true,
-  );
+  ref.listen(sesionProvider, (_, siguiente) {
+    final sesion = siguiente.valueOrNull;
+    unawaited(
+      coordinador.sincronizarConSesion(sesion?.idUsuario, sesion?.accessToken),
+    );
+  }, fireImmediately: true);
+
+  ref.listen<bool>(alertasPausadasProvider, (_, pausadas) {
+    if (pausadas) {
+      unawaited(ref.read(alarmaDesaparicionProvider.notifier).detener());
+    }
+    unawaited(coordinador.sincronizarPausa(pausadas));
+  }, fireImmediately: true);
 
   ref.onDispose(coordinador.cerrar);
   return coordinador;

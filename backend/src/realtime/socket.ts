@@ -15,7 +15,11 @@ import { ErrorNoAutenticado } from '../shared/errores';
  * exclusiva de su predio (`predio:<id_predio>`).
  */
 
-export type EventoAlertaWs = 'alerta:nueva' | 'alerta:recordatorio' | 'alerta:actualizada';
+export type EventoAlertaWs =
+  | 'alerta:nueva'
+  | 'alerta:recordatorio'
+  | 'alerta:actualizada'
+  | 'vigilancia:conteo';
 
 export interface EmisorAlertas {
   emitirAPredio(idPredio: string, evento: EventoAlertaWs, payload: unknown): void;

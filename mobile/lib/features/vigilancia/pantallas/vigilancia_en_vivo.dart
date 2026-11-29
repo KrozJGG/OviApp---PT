@@ -215,7 +215,7 @@ class _PantallaVigilanciaEnVivoState extends ConsumerState<PantallaVigilanciaEnV
   Widget build(BuildContext context) {
     final esProductor = ref.watch(esProductorProvider);
     final dispositivos =
-        ref.watch(estadoVigilanciaProvider).valueOrNull?.dispositivos ?? const [];
+        ref.watch(estadoVigilanciaEnVivoProvider).valueOrNull?.dispositivos ?? const [];
     DispositivoEdge? dispositivo;
     for (final d in dispositivos) {
       if (d.id == widget.idDispositivo) {
@@ -225,6 +225,8 @@ class _PantallaVigilanciaEnVivoState extends ConsumerState<PantallaVigilanciaEnV
     }
 
     final conteo = dispositivo?.ultimoConteo;
+    final esperadas = dispositivo?.conteoEsperado;
+    final enLinea = dispositivo?.enLinea ?? false;
     final roiGuardada = dispositivo?.regionInteres;
 
     if (_inicializacionEdicionPendiente) {
@@ -272,15 +274,6 @@ class _PantallaVigilanciaEnVivoState extends ConsumerState<PantallaVigilanciaEnV
           ],
         ),
         actions: [
-          if (!_editandoRoi && conteo != null)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: OviChip(
-                texto: conteo == 1 ? '1 oveja' : '$conteo ovejas',
-                icono: Icons.visibility_outlined,
-                tono: TonoChip.info,
-              ),
-            ),
           if (!_editandoRoi && roiGuardada != null)
             IconButton(
               onPressed: () => setState(() => _mostrarRoi = !_mostrarRoi),
@@ -306,6 +299,12 @@ class _PantallaVigilanciaEnVivoState extends ConsumerState<PantallaVigilanciaEnV
       backgroundColor: Colors.black,
       body: Column(
         children: [
+          if (!_editandoRoi)
+            _IndicadorVivoDestacado(
+              detectadas: conteo,
+              esperadas: esperadas,
+              enLinea: enLinea,
+            ),
           Expanded(
             child: Center(
               child: OviAsync<Uri>(
@@ -335,6 +334,111 @@ class _PantallaVigilanciaEnVivoState extends ConsumerState<PantallaVigilanciaEnV
               alCancelar: _cancelarEdicion,
               alGuardar: _guardarRoi,
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _IndicadorVivoDestacado extends StatelessWidget {
+  const _IndicadorVivoDestacado({
+    required this.detectadas,
+    required this.esperadas,
+    required this.enLinea,
+  });
+
+  final int? detectadas;
+  final int? esperadas;
+  final bool enLinea;
+
+  @override
+  Widget build(BuildContext context) {
+    final hayDatos = detectadas != null && esperadas != null;
+    final faltantes = hayDatos ? (esperadas! - detectadas!) : 0;
+    final hayDeficit = hayDatos && faltantes > 0;
+
+    final Color fondo;
+    final IconData icono;
+    final String estadoTexto;
+
+    if (!enLinea) {
+      fondo = const Color(0xFF334155);
+      icono = Icons.signal_wifi_off_rounded;
+      estadoTexto = 'Cámara sin señal';
+    } else if (!hayDatos) {
+      fondo = OviColores.primaryDark;
+      icono = Icons.sensors_rounded;
+      estadoTexto = 'Esperando conteo…';
+    } else if (hayDeficit) {
+      fondo = const Color(0xFFDC2626);
+      icono = Icons.warning_amber_rounded;
+      estadoTexto = faltantes == 1
+          ? 'Falta 1 oveja'
+          : 'Faltan $faltantes ovejas';
+    } else {
+      fondo = const Color(0xFF15803D);
+      icono = Icons.check_circle_rounded;
+      estadoTexto = 'Rebaño completo';
+    }
+
+    final textoConteo = hayDatos
+        ? '$detectadas / $esperadas'
+        : (detectadas != null ? '$detectadas' : '—');
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      decoration: BoxDecoration(
+        color: fondo,
+        border: const Border(
+          bottom: BorderSide(color: Colors.white24),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(icono, color: Colors.white, size: 28),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  estadoTexto,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const Text(
+                  'Detectadas / Activas en rebaño',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.25),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white30),
+            ),
+            child: Text(
+              textoConteo,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.5,
+                height: 1.05,
+              ),
+            ),
+          ),
         ],
       ),
     );

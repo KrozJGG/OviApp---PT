@@ -10,6 +10,7 @@ abstract final class ClavesTareaAlertas {
   static const urlSocket = 'oviapp.alertas.urlSocket';
   static const urlApi = 'oviapp.alertas.urlApi';
   static const accessToken = 'oviapp.alertas.accessToken';
+  static const alertasPausadas = 'oviapp.alertas.pausadas';
 }
 
 /// Punto de entrada top-level requerido por `flutter_foreground_task` en Android.
@@ -18,10 +19,9 @@ void iniciarTareaAlertas() {
   FlutterForegroundTask.setTaskHandler(AlertasTaskHandler());
 }
 
-/// Mantiene viva la conexion Socket.IO en segundo plano en Android, dispara
-/// notificaciones locales de alta prioridad ante `alerta:nueva` y
-/// `alerta:recordatorio`, y reenvia los eventos al isolate principal para
-/// sincronizar Riverpod en tiempo real.
+/// Mantiene viva la conexión Socket.IO en segundo plano en Android, dispara
+/// notificaciones locales según los 3 niveles de alerta (respetando la pausa de
+/// emergencia) y reenvía eventos y conteo en vivo al isolate principal.
 class AlertasTaskHandler extends TaskHandler {
   final _notificaciones = NotificacionesLocales();
   final _almacen = AlmacenSesion();
@@ -30,6 +30,7 @@ class AlertasTaskHandler extends TaskHandler {
   String? _urlSocket;
   String? _urlApi;
   String? _accessToken;
+  bool _alertasPausadas = false;
   bool _renovandoToken = false;
 
   @override
@@ -45,6 +46,10 @@ class AlertasTaskHandler extends TaskHandler {
     _accessToken = await FlutterForegroundTask.getData<String>(
       key: ClavesTareaAlertas.accessToken,
     );
+    final pausadasGuardadas = await FlutterForegroundTask.getData<bool>(
+      key: ClavesTareaAlertas.alertasPausadas,
+    );
+    _alertasPausadas = pausadasGuardadas ?? false;
 
     _conectarSocket();
   }
@@ -74,6 +79,14 @@ class AlertasTaskHandler extends TaskHandler {
           _conectarSocket();
         }
       }
+      return;
+    }
+
+    if (tipo == 'actualizar_pausa') {
+      _alertasPausadas = data['pausadas'] == true;
+      if (_alertasPausadas) {
+        _notificaciones.cancelarTodas();
+      }
     }
   }
 
@@ -102,10 +115,21 @@ class AlertasTaskHandler extends TaskHandler {
           .build(),
     );
 
+    socket.on('vigilancia:conteo', (payload) {
+      final mapa = _aMapa(payload);
+      if (mapa == null) return;
+      FlutterForegroundTask.sendDataToMain({
+        'evento': 'vigilancia:conteo',
+        'payload': mapa,
+      });
+    });
+
     socket.on('alerta:nueva', (payload) {
       final mapa = _aMapa(payload);
       if (mapa == null) return;
-      _mostrarNotificacion(mapa, esRecordatorio: false);
+      if (!_alertasPausadas) {
+        _mostrarNotificacionInicial(mapa);
+      }
       FlutterForegroundTask.sendDataToMain({
         'evento': 'alerta:nueva',
         'payload': mapa,
@@ -115,7 +139,9 @@ class AlertasTaskHandler extends TaskHandler {
     socket.on('alerta:recordatorio', (payload) {
       final mapa = _aMapa(payload);
       if (mapa == null) return;
-      _mostrarNotificacion(mapa, esRecordatorio: true);
+      if (!_alertasPausadas) {
+        _mostrarAlarmaDesaparicion(mapa);
+      }
       FlutterForegroundTask.sendDataToMain({
         'evento': 'alerta:recordatorio',
         'payload': mapa,
@@ -129,8 +155,15 @@ class AlertasTaskHandler extends TaskHandler {
       final id = mapa['id'] as String?;
       final estado = mapa['estado'] as String?;
       final normalizadaEn = mapa['normalizadaEn'];
+
       if (id != null && (estado != 'PENDIENTE' || normalizadaEn != null)) {
         _notificaciones.cancelarAlerta(id);
+      }
+      if (id != null &&
+          estado == 'PENDIENTE' &&
+          normalizadaEn != null &&
+          !_alertasPausadas) {
+        _mostrarNotificacionOclusion(mapa);
       }
 
       FlutterForegroundTask.sendDataToMain({
@@ -203,39 +236,71 @@ class AlertasTaskHandler extends TaskHandler {
         socket.connect();
       }
     } catch (_) {
-      // Si el servidor no responde aun en LAN, el siguiente intento reintentara.
+      // El siguiente intento reintentará cuando vuelva la red.
     } finally {
       _renovandoToken = false;
     }
   }
 
-  void _mostrarNotificacion(Map<String, dynamic> mapa, {required bool esRecordatorio}) {
+  void _mostrarNotificacionInicial(Map<String, dynamic> mapa) {
     final id = (mapa['id'] as String?) ?? 'alerta-conteo';
+    final detectadas = (mapa['conteoDetectado'] as num?)?.toInt();
+    final esperadas = (mapa['conteoEsperado'] as num?)?.toInt();
+    final hora = _formatearHora(mapa['fechaDeteccion'] as String?);
+
+    final resumenConteo = (detectadas != null && esperadas != null)
+        ? '$detectadas de $esperadas ovejas detectadas'
+        : ((mapa['descripcion'] as String?) ?? 'Déficit en el conteo del rebaño');
+
+    _notificaciones.mostrarAlertaConteo(
+      alertaId: id,
+      titulo: 'Alerta: Faltan ovejas',
+      cuerpo: hora.isEmpty ? resumenConteo : '$resumenConteo · $hora',
+    );
+  }
+
+  void _mostrarNotificacionOclusion(Map<String, dynamic> mapa) {
+    final id = (mapa['id'] as String?) ?? 'alerta-conteo';
+    final disp = mapa['dispositivo'] is Map
+        ? ((mapa['dispositivo'] as Map)['nombre'] as String?) ?? 'Cámara'
+        : 'Cámara';
+    final hora = _formatearHora(mapa['normalizadaEn'] as String?);
+
+    _notificaciones.mostrarAlertaOclusion(
+      alertaId: id,
+      titulo: 'Posible oclusión: conteo normalizado',
+      cuerpo: hora.isEmpty
+          ? '$disp volvió al conteo esperado.'
+          : '$disp volvió al conteo esperado · $hora',
+    );
+  }
+
+  void _mostrarAlarmaDesaparicion(Map<String, dynamic> mapa) {
+    final id = (mapa['id'] as String?) ?? 'alerta-conteo';
+    final idDispositivo = (mapa['idDispositivoEdge'] as String?) ?? '';
+    final disp = mapa['dispositivo'] is Map
+        ? ((mapa['dispositivo'] as Map)['nombre'] as String?) ?? 'Cámara'
+        : 'Cámara';
     final detectadas =
         (mapa['conteoActualDetectado'] as num?)?.toInt() ??
         (mapa['conteoDetectado'] as num?)?.toInt();
     final esperadas =
         (mapa['conteoActualEsperado'] as num?)?.toInt() ??
         (mapa['conteoEsperado'] as num?)?.toInt();
-
     final hora = _formatearHora(
       (mapa['recordatorioEn'] as String?) ?? (mapa['fechaDeteccion'] as String?),
     );
 
-    final titulo = esRecordatorio
-        ? 'Recordatorio: Faltan ovejas'
-        : 'Alerta: Faltan ovejas';
+    final resumen = (detectadas != null && esperadas != null)
+        ? '$detectadas de $esperadas ovejas detectadas'
+        : ((mapa['descripcion'] as String?) ?? 'Déficit persistente en el rebaño');
 
-    final resumenConteo = (detectadas != null && esperadas != null)
-        ? '$detectadas de $esperadas detectadas'
-        : ((mapa['descripcion'] as String?) ?? 'Déficit en el conteo del rebaño');
-
-    final cuerpo = hora.isEmpty ? resumenConteo : '$resumenConteo · $hora';
-
-    _notificaciones.mostrarAlertaConteo(
+    _notificaciones.mostrarAlarmaDesaparicion(
       alertaId: id,
-      titulo: titulo,
-      cuerpo: cuerpo,
+      idDispositivo: idDispositivo,
+      nombreDispositivo: disp,
+      titulo: '¡POSIBLE DESAPARICIÓN!',
+      cuerpo: hora.isEmpty ? resumen : '$resumen · $hora',
     );
   }
 
