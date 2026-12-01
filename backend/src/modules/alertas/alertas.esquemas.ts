@@ -88,6 +88,43 @@ export const esquemaRegionInteres = z
 
 export type DatosRegionInteres = z.infer<typeof esquemaRegionInteres>;
 
+const regexHoraHHmm = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** PUT /vigilancia/dispositivos/:id/horario - horario diario de deteccion del dispositivo. */
+export const esquemaHorarioDeteccion = z
+  .object({
+    activo: z.boolean('Debe indicar si el horario de deteccion esta activo.'),
+    horaInicio: z
+      .string('La hora de inicio es obligatoria.')
+      .regex(regexHoraHHmm, 'La hora de inicio debe tener formato HH:mm (24 horas).'),
+    horaFin: z
+      .string('La hora de fin es obligatoria.')
+      .regex(regexHoraHHmm, 'La hora de fin debe tener formato HH:mm (24 horas).'),
+  })
+  .superRefine((val, ctx) => {
+    if (val.activo && val.horaInicio === val.horaFin) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['horaFin'],
+        message: 'La hora de fin debe ser distinta a la hora de inicio.',
+      });
+    }
+  });
+
+export type DatosHorarioDeteccion = z.infer<typeof esquemaHorarioDeteccion>;
+
+export const MODOS_PAUSA_DETECCION = ['INDEFINIDA', 'HASTA_FIN_TURNO'] as const;
+
+/** PATCH /vigilancia/dispositivos/:id/pausa - pausa manual rapida o reanudacion del Productor. */
+export const esquemaPausaDeteccion = z.object({
+  pausada: z.boolean('Debe indicar si desea pausar o reanudar la deteccion.'),
+  modo: z
+    .enum(MODOS_PAUSA_DETECCION, 'El modo de pausa debe ser INDEFINIDA o HASTA_FIN_TURNO.')
+    .optional(),
+});
+
+export type DatosPausaDeteccion = z.infer<typeof esquemaPausaDeteccion>;
+
 export const ESTADOS_ALERTA = ['PENDIENTE', 'RESUELTA', 'DESCARTADA'] as const;
 export const ESTADOS_CIERRE_ALERTA = ['RESUELTA', 'DESCARTADA'] as const;
 

@@ -29,9 +29,11 @@ enrutadorVigilancia.use(autenticar);
 // IF2-SAL - Productor y Trabajador.
 enrutadorVigilancia.get('/estado', controlador.estado);
 
-// Region de Interes - solo Productor (coherente con eventos y administracion).
+// Region de Interes y configuracion de horario/pausa - solo Productor.
 enrutadorVigilancia.put('/dispositivos/:id/roi', soloProductor, controlador.guardarRoi);
 enrutadorVigilancia.delete('/dispositivos/:id/roi', soloProductor, controlador.eliminarRoi);
+enrutadorVigilancia.put('/dispositivos/:id/horario', soloProductor, controlador.guardarHorario);
+enrutadorVigilancia.patch('/dispositivos/:id/pausa', soloProductor, controlador.actualizarPausa);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // /api/v1/alertas - historial y gestion de estado de alertas (JWT)

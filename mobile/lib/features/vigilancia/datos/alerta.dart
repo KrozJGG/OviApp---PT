@@ -1,4 +1,5 @@
 import '../../../core/red/json.dart';
+import 'horario_deteccion.dart';
 import 'region_interes.dart';
 
 /// Dispositivo edge del predio y su estado operativo (IF2-SAL).
@@ -10,6 +11,12 @@ class DispositivoEdge {
     this.ultimoHeartbeat,
     this.ultimoConteo,
     this.conteoEsperado,
+    this.estadoMonitoreo = EstadoMonitoreo.activo,
+    this.deteccionActiva = true,
+    this.horarioDeteccion,
+    this.deteccionPausada = false,
+    this.pausadaHasta,
+    this.horarioDeteccionUpdatedAt,
     this.regionInteres,
     this.regionInteresUpdatedAt,
   });
@@ -22,27 +29,52 @@ class DispositivoEdge {
   final DateTime? ultimoHeartbeat;
   final int? ultimoConteo;
   final int? conteoEsperado;
+  final EstadoMonitoreo estadoMonitoreo;
+  final bool deteccionActiva;
+  final HorarioDeteccion? horarioDeteccion;
+  final bool deteccionPausada;
+  final DateTime? pausadaHasta;
+  final DateTime? horarioDeteccionUpdatedAt;
   final RegionInteres? regionInteres;
   final DateTime? regionInteresUpdatedAt;
 
   /// El conteo cuadra con la línea base del rebaño.
   bool get conteoNormal =>
-      ultimoConteo != null && conteoEsperado != null && ultimoConteo! >= conteoEsperado!;
+      deteccionActiva &&
+      ultimoConteo != null &&
+      conteoEsperado != null &&
+      ultimoConteo! >= conteoEsperado!;
+
+  bool get estaEnReposo => !deteccionActiva;
+  bool get esPausadoManual => estadoMonitoreo == EstadoMonitoreo.pausadoManual;
+  bool get esFueraDeHorario => estadoMonitoreo == EstadoMonitoreo.fueraDeHorario;
+  bool get tieneHorarioActivo => horarioDeteccion?.activo ?? false;
+  String get resumenHorario => horarioDeteccion?.resumen ?? 'Continuo (24/7)';
 
   bool get tieneRoi => regionInteres != null;
 
   String get resumenRoi => regionInteres?.resumen ?? 'Imagen completa';
 
-  factory DispositivoEdge.desdeJson(Map<String, dynamic> j) => DispositivoEdge(
-        id: j['id'] as String,
-        nombre: (j['nombre'] as String?) ?? 'Cámara',
-        enLinea: (j['enLinea'] as bool?) ?? false,
-        ultimoHeartbeat: fechaNulaDe(j['ultimoHeartbeat']),
-        ultimoConteo: enteroNulo(j['ultimoConteo']),
-        conteoEsperado: enteroNulo(j['conteoEsperado']),
-        regionInteres: RegionInteres.desdeJsonNula(j['regionInteres']),
-        regionInteresUpdatedAt: fechaNulaDe(j['regionInteresUpdatedAt']),
-      );
+  factory DispositivoEdge.desdeJson(Map<String, dynamic> j) {
+    final estado = EstadoMonitoreo.desdeString(j['estadoMonitoreo'] as String?);
+    final activa = (j['deteccionActiva'] as bool?) ?? (estado == EstadoMonitoreo.activo);
+    return DispositivoEdge(
+      id: j['id'] as String,
+      nombre: (j['nombre'] as String?) ?? 'Cámara',
+      enLinea: (j['enLinea'] as bool?) ?? false,
+      ultimoHeartbeat: fechaNulaDe(j['ultimoHeartbeat']),
+      ultimoConteo: enteroNulo(j['ultimoConteo']),
+      conteoEsperado: enteroNulo(j['conteoEsperado']),
+      estadoMonitoreo: estado,
+      deteccionActiva: activa,
+      horarioDeteccion: HorarioDeteccion.desdeJsonNula(j['horarioDeteccion']),
+      deteccionPausada: (j['deteccionPausada'] as bool?) ?? false,
+      pausadaHasta: fechaNulaDe(j['pausadaHasta']),
+      horarioDeteccionUpdatedAt: fechaNulaDe(j['horarioDeteccionUpdatedAt']),
+      regionInteres: RegionInteres.desdeJsonNula(j['regionInteres']),
+      regionInteresUpdatedAt: fechaNulaDe(j['regionInteresUpdatedAt']),
+    );
+  }
 }
 
 /// `GET /vigilancia/estado` — tarjeta de estado del monitoreo en vivo.

@@ -403,10 +403,20 @@ model DispositivoEdge {
   ultimoConteo           Int?      @map("ultimo_conteo")
   /// Region de interes normalizada [0, 1] para delimitar el area de deteccion.
   /// NULL indica deteccion sobre la imagen completa.
-  regionInteres          Json?     @map("region_interes") @db.JsonB
+  regionInteres             Json?     @map("region_interes") @db.JsonB
   /// Marca de ultima modificacion o eliminacion de la ROI para sincronizar ia-engine.
-  regionInteresUpdatedAt DateTime? @map("region_interes_updated_at") @db.Timestamptz(6)
-  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  regionInteresUpdatedAt    DateTime? @map("region_interes_updated_at") @db.Timestamptz(6)
+  /// Configuracion de horario diario de deteccion en zona del predio (America/Santiago).
+  /// Estructura: { activo: boolean, horaInicio: "HH:mm", horaFin: "HH:mm" }.
+  /// NULL o activo=false indica monitoreo continuo 24/7 (salvo pausa manual).
+  horarioDeteccion          Json?     @map("horario_deteccion") @db.JsonB
+  /// Pausa manual indefinida activada por el Productor (detiene detecciones y alertas).
+  deteccionPausada          Boolean   @default(false) @map("deteccion_pausada")
+  /// Pausa manual temporal (ej. resto del turno actual); expira automaticamente.
+  pausadaHasta              DateTime? @map("pausada_hasta") @db.Timestamptz(6)
+  /// Marca de ultima modificacion de horario o pausa para auditoria/sincronizacion.
+  horarioDeteccionUpdatedAt DateTime? @map("horario_deteccion_updated_at") @db.Timestamptz(6)
+  createdAt                 DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
   predio             Predio               @relation(fields: [idPredio], references: [id])
   eventosVigilancia EventoVigilancia[]

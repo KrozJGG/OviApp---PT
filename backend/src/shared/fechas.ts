@@ -51,6 +51,25 @@ export function esPasada(iso: string, hoy = fechaLocalISO()): boolean {
   return iso < hoy;
 }
 
+/** Minutos transcurridos desde medianoche (0..1439) en la zona horaria del predio. */
+export function minutosLocalesDelDia(instante: Date = new Date(), zona = ZONA_HORARIA): number {
+  const fmt = new Intl.DateTimeFormat('en-GB', {
+    timeZone: zona,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
+  const partes = fmt.formatToParts(instante);
+  const hora = Number(partes.find((p) => p.type === 'hour')?.value ?? '0') % 24;
+  const minuto = Number(partes.find((p) => p.type === 'minute')?.value ?? '0');
+  return hora * 60 + minuto;
+}
+
+/** Instante absoluto correspondiente a `isoFecha` (YYYY-MM-DD) y `horaHHmm` (HH:mm) en la zona dada. */
+export function instanteLocal(isoFecha: string, horaHHmm: string, zona = ZONA_HORARIA): Date {
+  return new Date(`${isoFecha}T${horaHHmm}:00${desplazamiento(isoFecha, zona)}`);
+}
+
 /**
  * Desplazamiento UTC ('-04:00' / '-03:00') de la zona en esa fecha.
  * Chile cambia de horario dos veces al ano, asi que no se puede fijar.

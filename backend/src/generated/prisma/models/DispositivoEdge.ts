@@ -43,6 +43,9 @@ export type DispositivoEdgeMinAggregateOutputType = {
   ultimoHeartbeat: Date | null
   ultimoConteo: number | null
   regionInteresUpdatedAt: Date | null
+  deteccionPausada: boolean | null
+  pausadaHasta: Date | null
+  horarioDeteccionUpdatedAt: Date | null
   createdAt: Date | null
 }
 
@@ -55,6 +58,9 @@ export type DispositivoEdgeMaxAggregateOutputType = {
   ultimoHeartbeat: Date | null
   ultimoConteo: number | null
   regionInteresUpdatedAt: Date | null
+  deteccionPausada: boolean | null
+  pausadaHasta: Date | null
+  horarioDeteccionUpdatedAt: Date | null
   createdAt: Date | null
 }
 
@@ -68,6 +74,10 @@ export type DispositivoEdgeCountAggregateOutputType = {
   ultimoConteo: number
   regionInteres: number
   regionInteresUpdatedAt: number
+  horarioDeteccion: number
+  deteccionPausada: number
+  pausadaHasta: number
+  horarioDeteccionUpdatedAt: number
   createdAt: number
   _all: number
 }
@@ -90,6 +100,9 @@ export type DispositivoEdgeMinAggregateInputType = {
   ultimoHeartbeat?: true
   ultimoConteo?: true
   regionInteresUpdatedAt?: true
+  deteccionPausada?: true
+  pausadaHasta?: true
+  horarioDeteccionUpdatedAt?: true
   createdAt?: true
 }
 
@@ -102,6 +115,9 @@ export type DispositivoEdgeMaxAggregateInputType = {
   ultimoHeartbeat?: true
   ultimoConteo?: true
   regionInteresUpdatedAt?: true
+  deteccionPausada?: true
+  pausadaHasta?: true
+  horarioDeteccionUpdatedAt?: true
   createdAt?: true
 }
 
@@ -115,6 +131,10 @@ export type DispositivoEdgeCountAggregateInputType = {
   ultimoConteo?: true
   regionInteres?: true
   regionInteresUpdatedAt?: true
+  horarioDeteccion?: true
+  deteccionPausada?: true
+  pausadaHasta?: true
+  horarioDeteccionUpdatedAt?: true
   createdAt?: true
   _all?: true
 }
@@ -215,6 +235,10 @@ export type DispositivoEdgeGroupByOutputType = {
   ultimoConteo: number | null
   regionInteres: runtime.JsonValue | null
   regionInteresUpdatedAt: Date | null
+  horarioDeteccion: runtime.JsonValue | null
+  deteccionPausada: boolean
+  pausadaHasta: Date | null
+  horarioDeteccionUpdatedAt: Date | null
   createdAt: Date
   _count: DispositivoEdgeCountAggregateOutputType | null
   _avg: DispositivoEdgeAvgAggregateOutputType | null
@@ -251,6 +275,10 @@ export type DispositivoEdgeWhereInput = {
   ultimoConteo?: Prisma.IntNullableFilter<"DispositivoEdge"> | number | null
   regionInteres?: Prisma.JsonNullableFilter<"DispositivoEdge">
   regionInteresUpdatedAt?: Prisma.DateTimeNullableFilter<"DispositivoEdge"> | Date | string | null
+  horarioDeteccion?: Prisma.JsonNullableFilter<"DispositivoEdge">
+  deteccionPausada?: Prisma.BoolFilter<"DispositivoEdge"> | boolean
+  pausadaHasta?: Prisma.DateTimeNullableFilter<"DispositivoEdge"> | Date | string | null
+  horarioDeteccionUpdatedAt?: Prisma.DateTimeNullableFilter<"DispositivoEdge"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"DispositivoEdge"> | Date | string
   predio?: Prisma.XOR<Prisma.PredioScalarRelationFilter, Prisma.PredioWhereInput>
   eventosVigilancia?: Prisma.EventoVigilanciaListRelationFilter
@@ -267,6 +295,10 @@ export type DispositivoEdgeOrderByWithRelationInput = {
   ultimoConteo?: Prisma.SortOrderInput | Prisma.SortOrder
   regionInteres?: Prisma.SortOrderInput | Prisma.SortOrder
   regionInteresUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  horarioDeteccion?: Prisma.SortOrderInput | Prisma.SortOrder
+  deteccionPausada?: Prisma.SortOrder
+  pausadaHasta?: Prisma.SortOrderInput | Prisma.SortOrder
+  horarioDeteccionUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   predio?: Prisma.PredioOrderByWithRelationInput
   eventosVigilancia?: Prisma.EventoVigilanciaOrderByRelationAggregateInput
@@ -286,6 +318,10 @@ export type DispositivoEdgeWhereUniqueInput = Prisma.AtLeast<{
   ultimoConteo?: Prisma.IntNullableFilter<"DispositivoEdge"> | number | null
   regionInteres?: Prisma.JsonNullableFilter<"DispositivoEdge">
   regionInteresUpdatedAt?: Prisma.DateTimeNullableFilter<"DispositivoEdge"> | Date | string | null
+  horarioDeteccion?: Prisma.JsonNullableFilter<"DispositivoEdge">
+  deteccionPausada?: Prisma.BoolFilter<"DispositivoEdge"> | boolean
+  pausadaHasta?: Prisma.DateTimeNullableFilter<"DispositivoEdge"> | Date | string | null
+  horarioDeteccionUpdatedAt?: Prisma.DateTimeNullableFilter<"DispositivoEdge"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"DispositivoEdge"> | Date | string
   predio?: Prisma.XOR<Prisma.PredioScalarRelationFilter, Prisma.PredioWhereInput>
   eventosVigilancia?: Prisma.EventoVigilanciaListRelationFilter
@@ -302,6 +338,10 @@ export type DispositivoEdgeOrderByWithAggregationInput = {
   ultimoConteo?: Prisma.SortOrderInput | Prisma.SortOrder
   regionInteres?: Prisma.SortOrderInput | Prisma.SortOrder
   regionInteresUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  horarioDeteccion?: Prisma.SortOrderInput | Prisma.SortOrder
+  deteccionPausada?: Prisma.SortOrder
+  pausadaHasta?: Prisma.SortOrderInput | Prisma.SortOrder
+  horarioDeteccionUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.DispositivoEdgeCountOrderByAggregateInput
   _avg?: Prisma.DispositivoEdgeAvgOrderByAggregateInput
@@ -323,6 +363,10 @@ export type DispositivoEdgeScalarWhereWithAggregatesInput = {
   ultimoConteo?: Prisma.IntNullableWithAggregatesFilter<"DispositivoEdge"> | number | null
   regionInteres?: Prisma.JsonNullableWithAggregatesFilter<"DispositivoEdge">
   regionInteresUpdatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DispositivoEdge"> | Date | string | null
+  horarioDeteccion?: Prisma.JsonNullableWithAggregatesFilter<"DispositivoEdge">
+  deteccionPausada?: Prisma.BoolWithAggregatesFilter<"DispositivoEdge"> | boolean
+  pausadaHasta?: Prisma.DateTimeNullableWithAggregatesFilter<"DispositivoEdge"> | Date | string | null
+  horarioDeteccionUpdatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DispositivoEdge"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"DispositivoEdge"> | Date | string
 }
 
@@ -335,6 +379,10 @@ export type DispositivoEdgeCreateInput = {
   ultimoConteo?: number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: boolean
+  pausadaHasta?: Date | string | null
+  horarioDeteccionUpdatedAt?: Date | string | null
   createdAt?: Date | string
   predio: Prisma.PredioCreateNestedOneWithoutDispositivosEdgeInput
   eventosVigilancia?: Prisma.EventoVigilanciaCreateNestedManyWithoutDispositivoInput
@@ -351,6 +399,10 @@ export type DispositivoEdgeUncheckedCreateInput = {
   ultimoConteo?: number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: boolean
+  pausadaHasta?: Date | string | null
+  horarioDeteccionUpdatedAt?: Date | string | null
   createdAt?: Date | string
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedCreateNestedManyWithoutDispositivoInput
   alertas?: Prisma.AlertaUncheckedCreateNestedManyWithoutDispositivoEdgeInput
@@ -365,6 +417,10 @@ export type DispositivoEdgeUpdateInput = {
   ultimoConteo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pausadaHasta?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccionUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   predio?: Prisma.PredioUpdateOneRequiredWithoutDispositivosEdgeNestedInput
   eventosVigilancia?: Prisma.EventoVigilanciaUpdateManyWithoutDispositivoNestedInput
@@ -381,6 +437,10 @@ export type DispositivoEdgeUncheckedUpdateInput = {
   ultimoConteo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pausadaHasta?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccionUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedUpdateManyWithoutDispositivoNestedInput
   alertas?: Prisma.AlertaUncheckedUpdateManyWithoutDispositivoEdgeNestedInput
@@ -396,6 +456,10 @@ export type DispositivoEdgeCreateManyInput = {
   ultimoConteo?: number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: boolean
+  pausadaHasta?: Date | string | null
+  horarioDeteccionUpdatedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -408,6 +472,10 @@ export type DispositivoEdgeUpdateManyMutationInput = {
   ultimoConteo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pausadaHasta?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccionUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -421,6 +489,10 @@ export type DispositivoEdgeUncheckedUpdateManyInput = {
   ultimoConteo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pausadaHasta?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccionUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -444,6 +516,10 @@ export type DispositivoEdgeCountOrderByAggregateInput = {
   ultimoConteo?: Prisma.SortOrder
   regionInteres?: Prisma.SortOrder
   regionInteresUpdatedAt?: Prisma.SortOrder
+  horarioDeteccion?: Prisma.SortOrder
+  deteccionPausada?: Prisma.SortOrder
+  pausadaHasta?: Prisma.SortOrder
+  horarioDeteccionUpdatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -460,6 +536,9 @@ export type DispositivoEdgeMaxOrderByAggregateInput = {
   ultimoHeartbeat?: Prisma.SortOrder
   ultimoConteo?: Prisma.SortOrder
   regionInteresUpdatedAt?: Prisma.SortOrder
+  deteccionPausada?: Prisma.SortOrder
+  pausadaHasta?: Prisma.SortOrder
+  horarioDeteccionUpdatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -472,6 +551,9 @@ export type DispositivoEdgeMinOrderByAggregateInput = {
   ultimoHeartbeat?: Prisma.SortOrder
   ultimoConteo?: Prisma.SortOrder
   regionInteresUpdatedAt?: Prisma.SortOrder
+  deteccionPausada?: Prisma.SortOrder
+  pausadaHasta?: Prisma.SortOrder
+  horarioDeteccionUpdatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -578,6 +660,10 @@ export type DispositivoEdgeCreateWithoutPredioInput = {
   ultimoConteo?: number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: boolean
+  pausadaHasta?: Date | string | null
+  horarioDeteccionUpdatedAt?: Date | string | null
   createdAt?: Date | string
   eventosVigilancia?: Prisma.EventoVigilanciaCreateNestedManyWithoutDispositivoInput
   alertas?: Prisma.AlertaCreateNestedManyWithoutDispositivoEdgeInput
@@ -592,6 +678,10 @@ export type DispositivoEdgeUncheckedCreateWithoutPredioInput = {
   ultimoConteo?: number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: boolean
+  pausadaHasta?: Date | string | null
+  horarioDeteccionUpdatedAt?: Date | string | null
   createdAt?: Date | string
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedCreateNestedManyWithoutDispositivoInput
   alertas?: Prisma.AlertaUncheckedCreateNestedManyWithoutDispositivoEdgeInput
@@ -636,6 +726,10 @@ export type DispositivoEdgeScalarWhereInput = {
   ultimoConteo?: Prisma.IntNullableFilter<"DispositivoEdge"> | number | null
   regionInteres?: Prisma.JsonNullableFilter<"DispositivoEdge">
   regionInteresUpdatedAt?: Prisma.DateTimeNullableFilter<"DispositivoEdge"> | Date | string | null
+  horarioDeteccion?: Prisma.JsonNullableFilter<"DispositivoEdge">
+  deteccionPausada?: Prisma.BoolFilter<"DispositivoEdge"> | boolean
+  pausadaHasta?: Prisma.DateTimeNullableFilter<"DispositivoEdge"> | Date | string | null
+  horarioDeteccionUpdatedAt?: Prisma.DateTimeNullableFilter<"DispositivoEdge"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"DispositivoEdge"> | Date | string
 }
 
@@ -648,6 +742,10 @@ export type DispositivoEdgeCreateWithoutEventosVigilanciaInput = {
   ultimoConteo?: number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: boolean
+  pausadaHasta?: Date | string | null
+  horarioDeteccionUpdatedAt?: Date | string | null
   createdAt?: Date | string
   predio: Prisma.PredioCreateNestedOneWithoutDispositivosEdgeInput
   alertas?: Prisma.AlertaCreateNestedManyWithoutDispositivoEdgeInput
@@ -663,6 +761,10 @@ export type DispositivoEdgeUncheckedCreateWithoutEventosVigilanciaInput = {
   ultimoConteo?: number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: boolean
+  pausadaHasta?: Date | string | null
+  horarioDeteccionUpdatedAt?: Date | string | null
   createdAt?: Date | string
   alertas?: Prisma.AlertaUncheckedCreateNestedManyWithoutDispositivoEdgeInput
 }
@@ -692,6 +794,10 @@ export type DispositivoEdgeUpdateWithoutEventosVigilanciaInput = {
   ultimoConteo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pausadaHasta?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccionUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   predio?: Prisma.PredioUpdateOneRequiredWithoutDispositivosEdgeNestedInput
   alertas?: Prisma.AlertaUpdateManyWithoutDispositivoEdgeNestedInput
@@ -707,6 +813,10 @@ export type DispositivoEdgeUncheckedUpdateWithoutEventosVigilanciaInput = {
   ultimoConteo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pausadaHasta?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccionUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   alertas?: Prisma.AlertaUncheckedUpdateManyWithoutDispositivoEdgeNestedInput
 }
@@ -720,6 +830,10 @@ export type DispositivoEdgeCreateWithoutAlertasInput = {
   ultimoConteo?: number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: boolean
+  pausadaHasta?: Date | string | null
+  horarioDeteccionUpdatedAt?: Date | string | null
   createdAt?: Date | string
   predio: Prisma.PredioCreateNestedOneWithoutDispositivosEdgeInput
   eventosVigilancia?: Prisma.EventoVigilanciaCreateNestedManyWithoutDispositivoInput
@@ -735,6 +849,10 @@ export type DispositivoEdgeUncheckedCreateWithoutAlertasInput = {
   ultimoConteo?: number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: boolean
+  pausadaHasta?: Date | string | null
+  horarioDeteccionUpdatedAt?: Date | string | null
   createdAt?: Date | string
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedCreateNestedManyWithoutDispositivoInput
 }
@@ -764,6 +882,10 @@ export type DispositivoEdgeUpdateWithoutAlertasInput = {
   ultimoConteo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pausadaHasta?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccionUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   predio?: Prisma.PredioUpdateOneRequiredWithoutDispositivosEdgeNestedInput
   eventosVigilancia?: Prisma.EventoVigilanciaUpdateManyWithoutDispositivoNestedInput
@@ -779,6 +901,10 @@ export type DispositivoEdgeUncheckedUpdateWithoutAlertasInput = {
   ultimoConteo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pausadaHasta?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccionUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedUpdateManyWithoutDispositivoNestedInput
 }
@@ -792,6 +918,10 @@ export type DispositivoEdgeCreateManyPredioInput = {
   ultimoConteo?: number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: boolean
+  pausadaHasta?: Date | string | null
+  horarioDeteccionUpdatedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -804,6 +934,10 @@ export type DispositivoEdgeUpdateWithoutPredioInput = {
   ultimoConteo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pausadaHasta?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccionUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   eventosVigilancia?: Prisma.EventoVigilanciaUpdateManyWithoutDispositivoNestedInput
   alertas?: Prisma.AlertaUpdateManyWithoutDispositivoEdgeNestedInput
@@ -818,6 +952,10 @@ export type DispositivoEdgeUncheckedUpdateWithoutPredioInput = {
   ultimoConteo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pausadaHasta?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccionUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   eventosVigilancia?: Prisma.EventoVigilanciaUncheckedUpdateManyWithoutDispositivoNestedInput
   alertas?: Prisma.AlertaUncheckedUpdateManyWithoutDispositivoEdgeNestedInput
@@ -832,6 +970,10 @@ export type DispositivoEdgeUncheckedUpdateManyWithoutPredioInput = {
   ultimoConteo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   regionInteres?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   regionInteresUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deteccionPausada?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pausadaHasta?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  horarioDeteccionUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -885,6 +1027,10 @@ export type DispositivoEdgeSelect<ExtArgs extends runtime.Types.Extensions.Inter
   ultimoConteo?: boolean
   regionInteres?: boolean
   regionInteresUpdatedAt?: boolean
+  horarioDeteccion?: boolean
+  deteccionPausada?: boolean
+  pausadaHasta?: boolean
+  horarioDeteccionUpdatedAt?: boolean
   createdAt?: boolean
   predio?: boolean | Prisma.PredioDefaultArgs<ExtArgs>
   eventosVigilancia?: boolean | Prisma.DispositivoEdge$eventosVigilanciaArgs<ExtArgs>
@@ -902,6 +1048,10 @@ export type DispositivoEdgeSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   ultimoConteo?: boolean
   regionInteres?: boolean
   regionInteresUpdatedAt?: boolean
+  horarioDeteccion?: boolean
+  deteccionPausada?: boolean
+  pausadaHasta?: boolean
+  horarioDeteccionUpdatedAt?: boolean
   createdAt?: boolean
   predio?: boolean | Prisma.PredioDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["dispositivoEdge"]>
@@ -916,6 +1066,10 @@ export type DispositivoEdgeSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   ultimoConteo?: boolean
   regionInteres?: boolean
   regionInteresUpdatedAt?: boolean
+  horarioDeteccion?: boolean
+  deteccionPausada?: boolean
+  pausadaHasta?: boolean
+  horarioDeteccionUpdatedAt?: boolean
   createdAt?: boolean
   predio?: boolean | Prisma.PredioDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["dispositivoEdge"]>
@@ -930,10 +1084,14 @@ export type DispositivoEdgeSelectScalar = {
   ultimoConteo?: boolean
   regionInteres?: boolean
   regionInteresUpdatedAt?: boolean
+  horarioDeteccion?: boolean
+  deteccionPausada?: boolean
+  pausadaHasta?: boolean
+  horarioDeteccionUpdatedAt?: boolean
   createdAt?: boolean
 }
 
-export type DispositivoEdgeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "idPredio" | "nombre" | "apiKeyHash" | "apiKeyPrefijo" | "ultimoHeartbeat" | "ultimoConteo" | "regionInteres" | "regionInteresUpdatedAt" | "createdAt", ExtArgs["result"]["dispositivoEdge"]>
+export type DispositivoEdgeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "idPredio" | "nombre" | "apiKeyHash" | "apiKeyPrefijo" | "ultimoHeartbeat" | "ultimoConteo" | "regionInteres" | "regionInteresUpdatedAt" | "horarioDeteccion" | "deteccionPausada" | "pausadaHasta" | "horarioDeteccionUpdatedAt" | "createdAt", ExtArgs["result"]["dispositivoEdge"]>
 export type DispositivoEdgeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   predio?: boolean | Prisma.PredioDefaultArgs<ExtArgs>
   eventosVigilancia?: boolean | Prisma.DispositivoEdge$eventosVigilanciaArgs<ExtArgs>
@@ -980,6 +1138,24 @@ export type $DispositivoEdgePayload<ExtArgs extends runtime.Types.Extensions.Int
      * Marca de ultima modificacion o eliminacion de la ROI para sincronizar ia-engine.
      */
     regionInteresUpdatedAt: Date | null
+    /**
+     * Configuracion de horario diario de deteccion en zona del predio (America/Santiago).
+     * Estructura: { activo: boolean, horaInicio: "HH:mm", horaFin: "HH:mm" }.
+     * NULL o activo=false indica monitoreo continuo 24/7 (salvo pausa manual).
+     */
+    horarioDeteccion: runtime.JsonValue | null
+    /**
+     * Pausa manual indefinida activada por el Productor (detiene detecciones y alertas).
+     */
+    deteccionPausada: boolean
+    /**
+     * Pausa manual temporal (ej. resto del turno actual); expira automaticamente.
+     */
+    pausadaHasta: Date | null
+    /**
+     * Marca de ultima modificacion de horario o pausa para auditoria/sincronizacion.
+     */
+    horarioDeteccionUpdatedAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["dispositivoEdge"]>
   composites: {}
@@ -1416,6 +1592,10 @@ export interface DispositivoEdgeFieldRefs {
   readonly ultimoConteo: Prisma.FieldRef<"DispositivoEdge", 'Int'>
   readonly regionInteres: Prisma.FieldRef<"DispositivoEdge", 'Json'>
   readonly regionInteresUpdatedAt: Prisma.FieldRef<"DispositivoEdge", 'DateTime'>
+  readonly horarioDeteccion: Prisma.FieldRef<"DispositivoEdge", 'Json'>
+  readonly deteccionPausada: Prisma.FieldRef<"DispositivoEdge", 'Boolean'>
+  readonly pausadaHasta: Prisma.FieldRef<"DispositivoEdge", 'DateTime'>
+  readonly horarioDeteccionUpdatedAt: Prisma.FieldRef<"DispositivoEdge", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"DispositivoEdge", 'DateTime'>
 }
     

@@ -29,10 +29,19 @@ class CapturadorRTSP:
         self._seq: int = 0
         self._hilo: threading.Thread | None = None
 
+    @property
+    def activo(self) -> bool:
+        """Indica si el hilo de captura RTSP se encuentra en ejecucion."""
+        return self._hilo is not None and self._hilo.is_alive()
+
     def iniciar(self) -> None:
-        """Inicia el hilo demonio de lectura RTSP."""
+        """Inicia (o reinicia tras detener) el hilo demonio de lectura RTSP."""
         if self._hilo is not None and self._hilo.is_alive():
             return
+        self._detenido.clear()
+        with self._condicion:
+            self._frame = None
+            self._seq = 0
         os.environ.setdefault("OPENCV_FFMPEG_CAPTURE_OPTIONS", "rtsp_transport;tcp")
         self._hilo = threading.Thread(
             target=self._bucle_captura,
@@ -103,6 +112,8 @@ class CapturadorRTSP:
         """Detiene el hilo lector y libera el recurso de captura."""
         self._detenido.set()
         with self._condicion:
+            self._frame = None
             self._condicion.notify_all()
         if self._hilo is not None:
             self._hilo.join(timeout=5.0)
+            self._hilo = None

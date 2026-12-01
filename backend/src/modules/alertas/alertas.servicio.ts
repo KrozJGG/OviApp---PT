@@ -8,10 +8,19 @@ import { aSkipTake, paginar, type Paginado } from '../../shared/paginacion';
 import type {
   DatosCambiarEstadoAlerta,
   DatosHeartbeat,
+  DatosHorarioDeteccion,
+  DatosPausaDeteccion,
   DatosRegionInteres,
   FiltrosListadoAlertas,
 } from './alertas.esquemas';
 import { redondearCoord } from './alertas.geometria';
+import {
+  calcularFinVentanaActual,
+  evaluarEstadoMonitoreo,
+  parsearHorarioDeteccion,
+  type EstadoMonitoreo,
+  type HorarioDeteccion,
+} from './alertas.horario';
 import {
   aAlertaDto,
   evaluadorAlertasService,
@@ -64,7 +73,47 @@ export async function registrarHeartbeat(
   datos: DatosHeartbeat,
 ): Promise<void> {
   const ahora = new Date();
-  await tocarDispositivo(edge.idDispositivo, datos.conteoActual, ahora);
+  const dispositivo = await prisma.dispositivoEdge.findUniqueOrThrow({
+    where: { id: edge.idDispositivo },
+    select: {
+      horarioDeteccion: true,
+      deteccionPausada: true,
+      pausadaHasta: true,
+    },
+  });
+
+  const horario = parsearHorarioDeteccion(dispositivo.horarioDeteccion);
+  const monitoreo = evaluarEstadoMonitoreo(
+    {
+      horarioDeteccion: horario,
+      deteccionPausada: dispositivo.deteccionPausada,
+      pausadaHasta: dispositivo.pausadaHasta,
+    },
+    ahora,
+  );
+
+  // Solo actualiza ultimoConteo cuando la deteccion esta activa y el latido trae conteo.
+  const conteoParaGuardar = monitoreo.deteccionActiva ? datos.conteoActual : undefined;
+  await tocarDispositivo(edge.idDispositivo, conteoParaGuardar, ahora);
+
+  if (!monitoreo.deteccionActiva) {
+    evaluadorAlertasService.limpiarSeguimientoDispositivo(edge.idDispositivo);
+    const animalesActivos = await prisma.animal.count({
+      where: { idPredio: edge.idPredio, estado: 'ACTIVO' },
+    });
+
+    emitirAPredio(edge.idPredio, 'vigilancia:conteo', {
+      idDispositivo: edge.idDispositivo,
+      conteoDetectado: null,
+      conteoEsperado: animalesActivos,
+      enLinea: true,
+      ultimoHeartbeat: ahora.toISOString(),
+      estadoMonitoreo: monitoreo.estadoMonitoreo,
+      deteccionActiva: false,
+      pausadaHasta: monitoreo.pausadaHastaVigente?.toISOString() ?? null,
+    });
+    return;
+  }
 
   if (datos.conteoActual === undefined) return;
 
@@ -78,6 +127,9 @@ export async function registrarHeartbeat(
     conteoEsperado: animalesActivos,
     enLinea: true,
     ultimoHeartbeat: ahora.toISOString(),
+    estadoMonitoreo: monitoreo.estadoMonitoreo,
+    deteccionActiva: true,
+    pausadaHasta: null,
   });
 
   await evaluadorAlertasService.evaluarConteo({
@@ -121,11 +173,27 @@ export async function registrarHeartbeat(
  * contadores en memoria del evaluador (preservando alertas PENDIENTE en BD).
  */
 export async function desconectarDispositivo(idDispositivo: string): Promise<void> {
+  const ahora = new Date();
   const dispositivo = await prisma.dispositivoEdge.update({
     where: { id: idDispositivo },
     data: { ultimoHeartbeat: null },
-    select: { idPredio: true, ultimoConteo: true },
+    select: {
+      idPredio: true,
+      ultimoConteo: true,
+      horarioDeteccion: true,
+      deteccionPausada: true,
+      pausadaHasta: true,
+    },
   });
+
+  const monitoreo = evaluarEstadoMonitoreo(
+    {
+      horarioDeteccion: parsearHorarioDeteccion(dispositivo.horarioDeteccion),
+      deteccionPausada: dispositivo.deteccionPausada,
+      pausadaHasta: dispositivo.pausadaHasta,
+    },
+    ahora,
+  );
 
   const animalesActivos = await prisma.animal.count({
     where: { idPredio: dispositivo.idPredio, estado: 'ACTIVO' },
@@ -133,10 +201,13 @@ export async function desconectarDispositivo(idDispositivo: string): Promise<voi
 
   emitirAPredio(dispositivo.idPredio, 'vigilancia:conteo', {
     idDispositivo,
-    conteoDetectado: dispositivo.ultimoConteo,
+    conteoDetectado: monitoreo.deteccionActiva ? dispositivo.ultimoConteo : null,
     conteoEsperado: animalesActivos,
     enLinea: false,
     ultimoHeartbeat: null,
+    estadoMonitoreo: monitoreo.estadoMonitoreo,
+    deteccionActiva: monitoreo.deteccionActiva,
+    pausadaHasta: monitoreo.pausadaHastaVigente?.toISOString() ?? null,
   });
 
   await prisma.eventoVigilancia.create({
@@ -150,7 +221,7 @@ export async function desconectarDispositivo(idDispositivo: string): Promise<voi
         dispositivo.ultimoConteo === null
           ? 0
           : Math.max(0, animalesActivos - dispositivo.ultimoConteo),
-      ocurridoEn: new Date(),
+      ocurridoEn: ahora,
     },
   });
   evaluadorAlertasService.limpiarSeguimientoDispositivo(idDispositivo);
@@ -270,6 +341,12 @@ export interface DispositivoEstado {
   /// Ovejas ACTIVAS registradas en el predio: contra esto se compara lo detectado.
   conteoEsperado: number;
   enLinea: boolean;
+  estadoMonitoreo: EstadoMonitoreo;
+  deteccionActiva: boolean;
+  horarioDeteccion: HorarioDeteccion | null;
+  deteccionPausada: boolean;
+  pausadaHasta: Date | null;
+  horarioDeteccionUpdatedAt: Date | null;
   regionInteres: RegionInteres | null;
   regionInteresUpdatedAt: Date | null;
 }
@@ -284,9 +361,25 @@ export interface RespuestaRoi {
   regionInteresUpdatedAt: Date;
 }
 
+export interface RespuestaMonitoreo {
+  id: string;
+  estadoMonitoreo: EstadoMonitoreo;
+  deteccionActiva: boolean;
+  horarioDeteccion: HorarioDeteccion | null;
+  deteccionPausada: boolean;
+  pausadaHasta: Date | null;
+  horarioDeteccionUpdatedAt: Date;
+}
+
 export interface ConfiguracionEdge {
   regionInteres: RegionInteres | null;
   regionInteresUpdatedAt: Date | null;
+  deteccionActiva: boolean;
+  estadoMonitoreo: EstadoMonitoreo;
+  horarioDeteccion: HorarioDeteccion | null;
+  deteccionPausada: boolean;
+  pausadaHasta: Date | null;
+  horarioDeteccionUpdatedAt: Date | null;
 }
 
 /** Un dispositivo esta en linea si latio dentro de los ultimos MINUTOS_EN_LINEA. */
@@ -311,6 +404,10 @@ export async function estadoVigilancia(idPredio: string): Promise<EstadoVigilanc
         nombre: true,
         ultimoHeartbeat: true,
         ultimoConteo: true,
+        horarioDeteccion: true,
+        deteccionPausada: true,
+        pausadaHasta: true,
+        horarioDeteccionUpdatedAt: true,
         regionInteres: true,
         regionInteresUpdatedAt: true,
       },
@@ -322,12 +419,34 @@ export async function estadoVigilancia(idPredio: string): Promise<EstadoVigilanc
   const ahora = new Date();
 
   return {
-    dispositivos: dispositivos.map((d) => ({
-      ...d,
-      regionInteres: (d.regionInteres as RegionInteres | null) ?? null,
-      conteoEsperado: animalesActivos,
-      enLinea: estaEnLinea(d.ultimoHeartbeat, ahora),
-    })),
+    dispositivos: dispositivos.map((d) => {
+      const horario = parsearHorarioDeteccion(d.horarioDeteccion);
+      const monitoreo = evaluarEstadoMonitoreo(
+        {
+          horarioDeteccion: horario,
+          deteccionPausada: d.deteccionPausada,
+          pausadaHasta: d.pausadaHasta,
+        },
+        ahora,
+      );
+
+      return {
+        id: d.id,
+        nombre: d.nombre,
+        ultimoHeartbeat: d.ultimoHeartbeat,
+        ultimoConteo: d.ultimoConteo,
+        regionInteres: (d.regionInteres as RegionInteres | null) ?? null,
+        regionInteresUpdatedAt: d.regionInteresUpdatedAt,
+        horarioDeteccion: horario,
+        deteccionPausada: d.deteccionPausada,
+        pausadaHasta: monitoreo.pausadaHastaVigente,
+        horarioDeteccionUpdatedAt: d.horarioDeteccionUpdatedAt,
+        estadoMonitoreo: monitoreo.estadoMonitoreo,
+        deteccionActiva: monitoreo.deteccionActiva,
+        conteoEsperado: animalesActivos,
+        enLinea: estaEnLinea(d.ultimoHeartbeat, ahora),
+      };
+    }),
   };
 }
 
@@ -398,18 +517,208 @@ export async function eliminarRegionInteres(idDispositivo: string, idPredio: str
   });
 }
 
-/** GET /edge/configuracion - entrega la ROI vigente al modulo ia-engine. */
+// ─────────────────────────────────────────────────────────────────────────────
+// Horario diario de deteccion y pausa manual (solo Productor)
+// ─────────────────────────────────────────────────────────────────────────────
+
+async function notificarCambioMonitoreo(
+  idPredio: string,
+  dispositivo: {
+    id: string;
+    ultimoHeartbeat: Date | null;
+    ultimoConteo: number | null;
+  },
+  monitoreo: ReturnType<typeof evaluarEstadoMonitoreo>,
+  ahora: Date,
+): Promise<void> {
+  if (!monitoreo.deteccionActiva) {
+    evaluadorAlertasService.limpiarSeguimientoDispositivo(dispositivo.id);
+  }
+
+  const animalesActivos = await prisma.animal.count({
+    where: { idPredio, estado: 'ACTIVO' },
+  });
+
+  emitirAPredio(idPredio, 'vigilancia:conteo', {
+    idDispositivo: dispositivo.id,
+    conteoDetectado: monitoreo.deteccionActiva ? dispositivo.ultimoConteo : null,
+    conteoEsperado: animalesActivos,
+    enLinea: estaEnLinea(dispositivo.ultimoHeartbeat, ahora),
+    ultimoHeartbeat: dispositivo.ultimoHeartbeat?.toISOString() ?? null,
+    estadoMonitoreo: monitoreo.estadoMonitoreo,
+    deteccionActiva: monitoreo.deteccionActiva,
+    pausadaHasta: monitoreo.pausadaHastaVigente?.toISOString() ?? null,
+  });
+}
+
+/** PUT /vigilancia/dispositivos/:id/horario - guarda el horario diario de deteccion. */
+export async function actualizarHorarioDeteccion(
+  idDispositivo: string,
+  idPredio: string,
+  datos: DatosHorarioDeteccion,
+): Promise<RespuestaMonitoreo> {
+  await exigirDispositivoDelPredio(idDispositivo, idPredio);
+
+  const ahora = new Date();
+  const horarioNormalizado: HorarioDeteccion = {
+    activo: datos.activo,
+    horaInicio: datos.horaInicio,
+    horaFin: datos.horaFin,
+  };
+
+  const actualizado = await prisma.dispositivoEdge.update({
+    where: { id: idDispositivo },
+    data: {
+      horarioDeteccion: horarioNormalizado as unknown as Prisma.InputJsonValue,
+      // Al cambiar el horario se descarta cualquier pausa temporal previa de un turno distinto.
+      pausadaHasta: null,
+      horarioDeteccionUpdatedAt: ahora,
+    },
+    select: {
+      id: true,
+      ultimoHeartbeat: true,
+      ultimoConteo: true,
+      horarioDeteccion: true,
+      deteccionPausada: true,
+      pausadaHasta: true,
+      horarioDeteccionUpdatedAt: true,
+    },
+  });
+
+  const horario = parsearHorarioDeteccion(actualizado.horarioDeteccion);
+  const monitoreo = evaluarEstadoMonitoreo(
+    {
+      horarioDeteccion: horario,
+      deteccionPausada: actualizado.deteccionPausada,
+      pausadaHasta: actualizado.pausadaHasta,
+    },
+    ahora,
+  );
+
+  await notificarCambioMonitoreo(idPredio, actualizado, monitoreo, ahora);
+
+  return {
+    id: actualizado.id,
+    estadoMonitoreo: monitoreo.estadoMonitoreo,
+    deteccionActiva: monitoreo.deteccionActiva,
+    horarioDeteccion: horario,
+    deteccionPausada: actualizado.deteccionPausada,
+    pausadaHasta: monitoreo.pausadaHastaVigente,
+    horarioDeteccionUpdatedAt: actualizado.horarioDeteccionUpdatedAt!,
+  };
+}
+
+/** PATCH /vigilancia/dispositivos/:id/pausa - pausa manual rapida o reanudacion. */
+export async function actualizarPausaDeteccion(
+  idDispositivo: string,
+  idPredio: string,
+  datos: DatosPausaDeteccion,
+): Promise<RespuestaMonitoreo> {
+  const existente = await prisma.dispositivoEdge.findFirst({
+    where: { id: idDispositivo, idPredio },
+    select: {
+      id: true,
+      horarioDeteccion: true,
+    },
+  });
+
+  if (!existente) {
+    throw new ErrorNoEncontrado('No se encontro la camara solicitada.');
+  }
+
+  const ahora = new Date();
+  const horarioActual = parsearHorarioDeteccion(existente.horarioDeteccion);
+
+  let deteccionPausada = false;
+  let pausadaHasta: Date | null = null;
+
+  if (datos.pausada) {
+    if (datos.modo === 'HASTA_FIN_TURNO' && horarioActual?.activo) {
+      // Si la ventana actual sigue abierta, pausa hasta su cierre para que el
+      // proximo turno se reactive automaticamente; si ya cerro, deja el estado
+      // natural FUERA_DE_HORARIO sin bloquear indefinidamente.
+      pausadaHasta = calcularFinVentanaActual(horarioActual, ahora);
+      deteccionPausada = false;
+    } else {
+      deteccionPausada = true;
+      pausadaHasta = null;
+    }
+  }
+
+  const actualizado = await prisma.dispositivoEdge.update({
+    where: { id: idDispositivo },
+    data: {
+      deteccionPausada,
+      pausadaHasta,
+      horarioDeteccionUpdatedAt: ahora,
+    },
+    select: {
+      id: true,
+      ultimoHeartbeat: true,
+      ultimoConteo: true,
+      horarioDeteccion: true,
+      deteccionPausada: true,
+      pausadaHasta: true,
+      horarioDeteccionUpdatedAt: true,
+    },
+  });
+
+  const horario = parsearHorarioDeteccion(actualizado.horarioDeteccion);
+  const monitoreo = evaluarEstadoMonitoreo(
+    {
+      horarioDeteccion: horario,
+      deteccionPausada: actualizado.deteccionPausada,
+      pausadaHasta: actualizado.pausadaHasta,
+    },
+    ahora,
+  );
+
+  await notificarCambioMonitoreo(idPredio, actualizado, monitoreo, ahora);
+
+  return {
+    id: actualizado.id,
+    estadoMonitoreo: monitoreo.estadoMonitoreo,
+    deteccionActiva: monitoreo.deteccionActiva,
+    horarioDeteccion: horario,
+    deteccionPausada: actualizado.deteccionPausada,
+    pausadaHasta: monitoreo.pausadaHastaVigente,
+    horarioDeteccionUpdatedAt: actualizado.horarioDeteccionUpdatedAt!,
+  };
+}
+
+/** GET /edge/configuracion - entrega ROI y estado de deteccion vigente al modulo ia-engine. */
 export async function obtenerConfiguracionEdge(idDispositivo: string): Promise<ConfiguracionEdge> {
+  const ahora = new Date();
   const dispositivo = await prisma.dispositivoEdge.findUniqueOrThrow({
     where: { id: idDispositivo },
     select: {
       regionInteres: true,
       regionInteresUpdatedAt: true,
+      horarioDeteccion: true,
+      deteccionPausada: true,
+      pausadaHasta: true,
+      horarioDeteccionUpdatedAt: true,
     },
   });
+
+  const horario = parsearHorarioDeteccion(dispositivo.horarioDeteccion);
+  const monitoreo = evaluarEstadoMonitoreo(
+    {
+      horarioDeteccion: horario,
+      deteccionPausada: dispositivo.deteccionPausada,
+      pausadaHasta: dispositivo.pausadaHasta,
+    },
+    ahora,
+  );
 
   return {
     regionInteres: (dispositivo.regionInteres as RegionInteres | null) ?? null,
     regionInteresUpdatedAt: dispositivo.regionInteresUpdatedAt,
+    deteccionActiva: monitoreo.deteccionActiva,
+    estadoMonitoreo: monitoreo.estadoMonitoreo,
+    horarioDeteccion: horario,
+    deteccionPausada: dispositivo.deteccionPausada,
+    pausadaHasta: monitoreo.pausadaHastaVigente,
+    horarioDeteccionUpdatedAt: dispositivo.horarioDeteccionUpdatedAt,
   };
 }

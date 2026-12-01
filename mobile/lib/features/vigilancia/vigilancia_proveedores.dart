@@ -11,6 +11,7 @@ import '../../core/red/json.dart';
 import '../../core/red/paginado.dart';
 import 'datos/acceso_stream.dart';
 import 'datos/alerta.dart';
+import 'datos/horario_deteccion.dart';
 import 'datos/region_interes.dart';
 
 /// Actualización instantánea de conteo recibida por Socket.IO (`vigilancia:conteo`).
@@ -21,6 +22,10 @@ class ConteoTiempoReal {
     required this.enLinea,
     this.conteoDetectado,
     this.ultimoHeartbeat,
+    this.estadoMonitoreo = EstadoMonitoreo.activo,
+    this.deteccionActiva = true,
+    this.pausadaHasta,
+    this.recibidoEn,
   });
 
   final String idDispositivo;
@@ -28,14 +33,27 @@ class ConteoTiempoReal {
   final int conteoEsperado;
   final bool enLinea;
   final DateTime? ultimoHeartbeat;
+  final EstadoMonitoreo estadoMonitoreo;
+  final bool deteccionActiva;
+  final DateTime? pausadaHasta;
+  final DateTime? recibidoEn;
 
-  factory ConteoTiempoReal.desdeJson(Map<String, dynamic> j) => ConteoTiempoReal(
-        idDispositivo: (j['idDispositivo'] as String?) ?? '',
-        conteoDetectado: enteroNulo(j['conteoDetectado']),
-        conteoEsperado: enteroNulo(j['conteoEsperado']) ?? 0,
-        enLinea: (j['enLinea'] as bool?) ?? true,
-        ultimoHeartbeat: fechaNulaDe(j['ultimoHeartbeat']),
-      );
+  factory ConteoTiempoReal.desdeJson(Map<String, dynamic> j) {
+    final estado = EstadoMonitoreo.desdeString(j['estadoMonitoreo'] as String?);
+    final activa =
+        (j['deteccionActiva'] as bool?) ?? (estado == EstadoMonitoreo.activo);
+    return ConteoTiempoReal(
+      idDispositivo: (j['idDispositivo'] as String?) ?? '',
+      conteoDetectado: enteroNulo(j['conteoDetectado']),
+      conteoEsperado: enteroNulo(j['conteoEsperado']) ?? 0,
+      enLinea: (j['enLinea'] as bool?) ?? true,
+      ultimoHeartbeat: fechaNulaDe(j['ultimoHeartbeat']),
+      estadoMonitoreo: estado,
+      deteccionActiva: activa,
+      pausadaHasta: fechaNulaDe(j['pausadaHasta']),
+      recibidoEn: DateTime.now(),
+    );
+  }
 }
 
 final conteoWsPorDispositivoProvider =
@@ -63,10 +81,18 @@ final estadoVigilanciaEnVivoProvider =
     final dispositivos = estado.dispositivos.map((d) {
       final ws = enVivo[d.id];
       if (ws == null) return d;
-      // Solo aplica el evento Socket.IO si es al menos tan reciente como el HTTP.
+      // Solo ignora el evento Socket.IO si su heartbeat es más viejo que el HTTP
+      // y mantiene el mismo estado de monitoreo (si cambió el estado por acción
+      // del Productor, prevalece la notificación más reciente).
       final hbBase = d.ultimoHeartbeat;
       final hbWs = ws.ultimoHeartbeat;
-      if (ws.enLinea && hbBase != null && hbWs != null && hbWs.isBefore(hbBase)) {
+      final mismoEstado = ws.estadoMonitoreo == d.estadoMonitoreo &&
+          ws.deteccionActiva == d.deteccionActiva;
+      if (mismoEstado &&
+          ws.enLinea &&
+          hbBase != null &&
+          hbWs != null &&
+          hbWs.isBefore(hbBase)) {
         return d;
       }
       return DispositivoEdge(
@@ -74,8 +100,17 @@ final estadoVigilanciaEnVivoProvider =
         nombre: d.nombre,
         enLinea: ws.enLinea,
         ultimoHeartbeat: ws.enLinea ? (hbWs ?? d.ultimoHeartbeat) : null,
-        ultimoConteo: ws.conteoDetectado ?? d.ultimoConteo,
+        ultimoConteo: ws.deteccionActiva
+            ? (ws.conteoDetectado ?? d.ultimoConteo)
+            : null,
         conteoEsperado: ws.conteoEsperado,
+        estadoMonitoreo: ws.estadoMonitoreo,
+        deteccionActiva: ws.deteccionActiva,
+        horarioDeteccion: d.horarioDeteccion,
+        deteccionPausada: ws.estadoMonitoreo == EstadoMonitoreo.pausadoManual &&
+            ws.pausadaHasta == null,
+        pausadaHasta: ws.pausadaHasta,
+        horarioDeteccionUpdatedAt: d.horarioDeteccionUpdatedAt,
         regionInteres: d.regionInteres,
         regionInteresUpdatedAt: d.regionInteresUpdatedAt,
       );
@@ -189,6 +224,37 @@ class VigilanciaRepositorio {
   Future<void> eliminarRegionInteres(String idDispositivo) async {
     final dio = _ref.read(dioProvider);
     await dio.borrar('/vigilancia/dispositivos/$idDispositivo/roi');
+    _ref.invalidate(estadoVigilanciaProvider);
+  }
+
+  /// Guarda el horario diario de detección del dispositivo (solo Productor).
+  Future<void> guardarHorarioDeteccion(
+    String idDispositivo,
+    HorarioDeteccion horario,
+  ) async {
+    final dio = _ref.read(dioProvider);
+    await dio.poner(
+      '/vigilancia/dispositivos/$idDispositivo/horario',
+      cuerpo: horario.aJson(),
+    );
+    _ref.invalidate(estadoVigilanciaProvider);
+  }
+
+  /// Pausa o reanuda manualmente la detección del dispositivo (solo Productor).
+  /// `modo` puede ser `'INDEFINIDA'` o `'HASTA_FIN_TURNO'`.
+  Future<void> actualizarPausaDeteccion(
+    String idDispositivo, {
+    required bool pausada,
+    String? modo,
+  }) async {
+    final dio = _ref.read(dioProvider);
+    await dio.parchar(
+      '/vigilancia/dispositivos/$idDispositivo/pausa',
+      cuerpo: {
+        'pausada': pausada,
+        if (pausada && modo != null) 'modo': modo,
+      },
+    );
     _ref.invalidate(estadoVigilanciaProvider);
   }
 

@@ -4,14 +4,17 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/alertas_tiempo_real/preferencias_alertas.dart';
 import '../../../core/formato.dart';
+import '../../../core/red/cliente_api.dart';
 import '../../../core/router/rutas.dart';
 import '../../../core/tema/ovi_colores.dart';
 import '../../../core/widgets/ovi_estados.dart';
 import '../../../core/widgets/ovi_widgets.dart';
 import '../../auth/sesion.dart';
 import '../datos/alerta.dart';
+import '../datos/horario_deteccion.dart';
 import '../vigilancia_proveedores.dart';
 import '../widgets/banner_alerta_pendiente.dart';
+import '../widgets/sheet_horario_deteccion.dart';
 
 /// Pantalla 10 — Vigilancia del rebaño (IF2-SAL).
 ///
@@ -151,18 +154,79 @@ class PantallaVigilancia extends ConsumerWidget {
   }
 }
 
-/// Estado del dispositivo: si está en línea, cuándo detectó por última vez y
-/// cuántas ovejas vio frente a las activas registradas.
-class _TarjetaEstado extends StatelessWidget {
+/// Estado del dispositivo: si está en línea, cuándo detectó por última vez,
+/// su horario/estado de monitoreo y cuántas ovejas vio frente a las activas.
+class _TarjetaEstado extends ConsumerStatefulWidget {
   const _TarjetaEstado({required this.estado, required this.esProductor});
 
   final EstadoVigilancia estado;
   final bool esProductor;
 
   @override
+  ConsumerState<_TarjetaEstado> createState() => _TarjetaEstadoState();
+}
+
+class _TarjetaEstadoState extends ConsumerState<_TarjetaEstado> {
+  bool _actualizandoPausa = false;
+
+  Future<void> _pausarDeteccion(DispositivoEdge d) async {
+    if (_actualizandoPausa) return;
+
+    String modo = 'INDEFINIDA';
+    if (d.tieneHorarioActivo && d.horarioDeteccion != null) {
+      final elegido = await mostrarOpcionesPausaDeteccion(
+        context,
+        horario: d.horarioDeteccion!,
+      );
+      if (elegido == null || !mounted) return;
+      modo = elegido;
+    }
+
+    setState(() => _actualizandoPausa = true);
+    try {
+      await ref
+          .read(vigilanciaRepositorioProvider)
+          .actualizarPausaDeteccion(d.id, pausada: true, modo: modo);
+      if (!mounted) return;
+      mostrarMensaje(
+        context,
+        modo == 'HASTA_FIN_TURNO' && d.horarioDeteccion != null
+            ? 'Detección pausada hasta las ${d.horarioDeteccion!.horaFin}.'
+            : 'Detección pausada manualmente.',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      mostrarMensaje(context, comoErrorApi(e).mensaje, esError: true);
+    } finally {
+      if (mounted) setState(() => _actualizandoPausa = false);
+    }
+  }
+
+  Future<void> _reanudarDeteccion(DispositivoEdge d) async {
+    if (_actualizandoPausa) return;
+
+    setState(() => _actualizandoPausa = true);
+    try {
+      await ref
+          .read(vigilanciaRepositorioProvider)
+          .actualizarPausaDeteccion(d.id, pausada: false);
+      if (!mounted) return;
+      mostrarMensaje(
+        context,
+        'Detección reanudada. El conteo se actualizará en unos segundos.',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      mostrarMensaje(context, comoErrorApi(e).mensaje, esError: true);
+    } finally {
+      if (mounted) setState(() => _actualizandoPausa = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final texto = Theme.of(context).textTheme;
-    final d = estado.principal;
+    final d = widget.estado.principal;
 
     if (d == null) {
       return const OviEstadoVacio(
@@ -178,8 +242,9 @@ class _TarjetaEstado extends StatelessWidget {
     final faltantes = (detectadas != null && esperadas != null)
         ? (esperadas - detectadas)
         : 0;
-    final hayDeficit = faltantes > 0;
-    final esNormal = detectadas != null && esperadas != null && !hayDeficit;
+    final hayDeficit = d.deteccionActiva && faltantes > 0;
+    final esNormal =
+        d.deteccionActiva && detectadas != null && esperadas != null && !hayDeficit;
 
     final Color fondoDetectadas = detectadas == null
         ? OviColores.neutroFondo
@@ -187,6 +252,27 @@ class _TarjetaEstado extends StatelessWidget {
     final Color tintaDetectadas = detectadas == null
         ? OviColores.textoSecundario
         : (hayDeficit ? const Color(0xFFC2381C) : const Color(0xFF15803D));
+
+    final (chipTexto, chipTono, chipIcono) = !d.enLinea
+        ? ('Sin señal', TonoChip.neutro, Icons.signal_wifi_statusbar_null_rounded)
+        : d.esPausadoManual
+            ? ('En pausa', TonoChip.advertencia, Icons.pause_circle_outline_rounded)
+            : d.esFueraDeHorario
+                ? ('En reposo', TonoChip.info, Icons.bedtime_outlined)
+                : ('En línea', TonoChip.exito, Icons.circle);
+
+    final estiloSecundario = FilledButton.styleFrom(
+      backgroundColor: OviColores.superficieSecundaria,
+      foregroundColor: OviColores.primaryDark,
+      minimumSize: const Size.fromHeight(48),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      textStyle: const TextStyle(
+        fontSize: 15.5,
+        fontWeight: FontWeight.w600,
+      ),
+    );
 
     return OviTarjeta(
       child: Column(
@@ -196,139 +282,142 @@ class _TarjetaEstado extends StatelessWidget {
             children: [
               Expanded(child: Text(d.nombre, style: texto.titleMedium)),
               OviChip(
-                texto: d.enLinea ? 'En línea' : 'Sin señal',
-                tono: d.enLinea ? TonoChip.exito : TonoChip.neutro,
-                icono: d.enLinea
-                    ? Icons.circle
-                    : Icons.signal_wifi_statusbar_null_rounded,
+                texto: chipTexto,
+                tono: chipTono,
+                icono: chipIcono,
               ),
             ],
           ),
           const SizedBox(height: 16),
 
-          // ── Panel comparativo destacado: Detectadas vs. Activas ──────────
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 14,
-                  ),
-                  decoration: BoxDecoration(
-                    color: fondoDetectadas,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: hayDeficit
-                          ? OviColores.peligro.withValues(alpha: 0.45)
-                          : (esNormal
-                                ? OviColores.exito.withValues(alpha: 0.45)
-                                : OviColores.borde),
+          if (d.estaEnReposo)
+            _PanelEnReposo(dispositivo: d)
+          else ...[
+            // ── Panel comparativo destacado: Detectadas vs. Activas ────────
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: fondoDetectadas,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: hayDeficit
+                            ? OviColores.peligro.withValues(alpha: 0.45)
+                            : (esNormal
+                                  ? OviColores.exito.withValues(alpha: 0.45)
+                                  : OviColores.borde),
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          detectadas == null ? '—' : '$detectadas',
+                          style: TextStyle(
+                            fontSize: 38,
+                            fontWeight: FontWeight.w800,
+                            height: 1.05,
+                            color: tintaDetectadas,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Ovejas detectadas',
+                          textAlign: TextAlign.center,
+                          style: texto.bodySmall?.copyWith(
+                            color: tintaDetectadas,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  child: Column(
-                    children: [
-                      Text(
-                        detectadas == null ? '—' : '$detectadas',
-                        style: TextStyle(
-                          fontSize: 38,
-                          fontWeight: FontWeight.w800,
-                          height: 1.05,
-                          color: tintaDetectadas,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: OviColores.superficie,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: OviColores.borde),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          esperadas == null ? '—' : '$esperadas',
+                          style: const TextStyle(
+                            fontSize: 38,
+                            fontWeight: FontWeight.w800,
+                            height: 1.05,
+                            color: OviColores.primaryDark,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Ovejas detectadas',
-                        textAlign: TextAlign.center,
-                        style: texto.bodySmall?.copyWith(
-                          color: tintaDetectadas,
-                          fontWeight: FontWeight.w600,
+                        const SizedBox(height: 4),
+                        Text(
+                          'Activas en rebaño',
+                          textAlign: TextAlign.center,
+                          style: texto.bodySmall?.copyWith(
+                            color: OviColores.primaryDark,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 14,
-                  ),
-                  decoration: BoxDecoration(
-                    color: OviColores.superficie,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: OviColores.borde),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        esperadas == null ? '—' : '$esperadas',
-                        style: const TextStyle(
-                          fontSize: 38,
-                          fontWeight: FontWeight.w800,
-                          height: 1.05,
-                          color: OviColores.primaryDark,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Activas en rebaño',
-                        textAlign: TextAlign.center,
-                        style: texto.bodySmall?.copyWith(
-                          color: OviColores.primaryDark,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
+              ],
+            ),
+            if (esNormal || hayDeficit) ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: hayDeficit
+                      ? OviColores.peligroFondo
+                      : OviColores.exitoFondo,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-              ),
-            ],
-          ),
-          if (esNormal || hayDeficit) ...[
-            const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: hayDeficit
-                    ? OviColores.peligroFondo
-                    : OviColores.exitoFondo,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    hayDeficit
-                        ? Icons.warning_amber_rounded
-                        : Icons.verified_rounded,
-                    size: 17,
-                    color: hayDeficit
-                        ? const Color(0xFFC2381C)
-                        : const Color(0xFF15803D),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    hayDeficit
-                        ? (faltantes == 1
-                              ? 'Falta 1 oveja en el encuadre'
-                              : 'Faltan $faltantes ovejas en el encuadre')
-                        : 'Rebaño completo en cámara',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      hayDeficit
+                          ? Icons.warning_amber_rounded
+                          : Icons.verified_rounded,
+                      size: 17,
                       color: hayDeficit
                           ? const Color(0xFFC2381C)
                           : const Color(0xFF15803D),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 6),
+                    Text(
+                      hayDeficit
+                          ? (faltantes == 1
+                                ? 'Falta 1 oveja en el encuadre'
+                                : 'Faltan $faltantes ovejas en el encuadre')
+                          : 'Rebaño completo en cámara',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: hayDeficit
+                            ? const Color(0xFFC2381C)
+                            : const Color(0xFF15803D),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+            ],
           ],
           const SizedBox(height: 14),
           Row(
@@ -336,7 +425,9 @@ class _TarjetaEstado extends StatelessWidget {
             children: [
               Expanded(
                 child: _Dato(
-                  etiqueta: 'Última detección',
+                  etiqueta: d.estaEnReposo
+                      ? 'Última señal'
+                      : 'Última detección',
                   valor: d.ultimoHeartbeat == null
                       ? 'Sin datos'
                       : Fmt.hace(d.ultimoHeartbeat!),
@@ -360,11 +451,24 @@ class _TarjetaEstado extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text('Horario de detección:', style: texto.bodySmall),
+              const SizedBox(width: 8),
+              Flexible(
+                child: OviChip(
+                  texto: d.resumenHorario,
+                  tono: d.tieneHorarioActivo ? TonoChip.info : TonoChip.neutro,
+                  icono: Icons.schedule_rounded,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 14),
-          // Siempre disponible, incluso con el chip en "Sin señal": ese estado
-          // dice que el módulo de detección dejó de latir, no que no haya
-          // imagen — la cámara emite por otra vía. Si no hubiera video, lo
-          // informa la propia pantalla al conectarse.
+          // Siempre disponible, incluso en reposo o con el chip en "Sin señal":
+          // la cámara emite video por MediaMTX de forma independiente del motor IA.
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
@@ -376,7 +480,62 @@ class _TarjetaEstado extends StatelessWidget {
               label: const Text('Ver en vivo'),
             ),
           ),
-          if (esProductor) ...[
+          if (widget.esProductor) ...[
+            if (d.esPausadoManual) ...[
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed:
+                      _actualizandoPausa ? null : () => _reanudarDeteccion(d),
+                  icon: _actualizandoPausa
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.play_arrow_rounded, size: 22),
+                  label: const Text('Reanudar detección'),
+                ),
+              ),
+            ] else if (d.deteccionActiva) ...[
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed:
+                      _actualizandoPausa ? null : () => _pausarDeteccion(d),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFB45309),
+                    side: const BorderSide(color: OviColores.advertencia),
+                  ),
+                  icon: _actualizandoPausa
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.pause_circle_outline_rounded, size: 20),
+                  label: const Text('Pausar detección'),
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.tonalIcon(
+                onPressed: () => mostrarSheetHorarioDeteccion(
+                  context,
+                  dispositivo: d,
+                ),
+                style: estiloSecundario,
+                icon: const Icon(Icons.schedule_rounded, size: 20),
+                label: const Text('Horario de detección'),
+              ),
+            ),
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
@@ -386,23 +545,100 @@ class _TarjetaEstado extends StatelessWidget {
                   pathParameters: {'idDispositivo': d.id},
                   queryParameters: const {'editarRoi': 'true'},
                 ),
-                style: FilledButton.styleFrom(
-                  backgroundColor: OviColores.superficieSecundaria,
-                  foregroundColor: OviColores.primaryDark,
-                  minimumSize: const Size.fromHeight(48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  textStyle: const TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                style: estiloSecundario,
                 icon: const Icon(Icons.crop_free_rounded, size: 20),
                 label: const Text('Zona de detección'),
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _PanelEnReposo extends StatelessWidget {
+  const _PanelEnReposo({required this.dispositivo});
+
+  final DispositivoEdge dispositivo;
+
+  @override
+  Widget build(BuildContext context) {
+    final texto = Theme.of(context).textTheme;
+    final esPausaManual = dispositivo.esPausadoManual;
+    final fondo = esPausaManual
+        ? OviColores.advertenciaFondo
+        : OviColores.superficie;
+    final borde = esPausaManual
+        ? OviColores.advertencia.withValues(alpha: 0.6)
+        : OviColores.primaryLight.withValues(alpha: 0.45);
+    final tinta = esPausaManual
+        ? const Color(0xFF92400E)
+        : OviColores.primaryDark;
+    final icono = esPausaManual
+        ? Icons.pause_circle_filled_rounded
+        : Icons.bedtime_rounded;
+
+    final titulo = esPausaManual
+        ? 'Detección pausada manualmente'
+        : 'Detección en reposo por horario';
+
+    final String detalle;
+    if (esPausaManual) {
+      if (dispositivo.pausadaHasta != null) {
+        final horaFin = formatearHoraHHmm(dispositivo.pausadaHasta!);
+        final inicio = dispositivo.horarioDeteccion?.horaInicio;
+        detalle = inicio != null
+            ? 'Pausada hasta las $horaFin. Se reactivará automáticamente a las $inicio.'
+            : 'Pausada temporalmente hasta las $horaFin.';
+      } else {
+        detalle =
+            'El modelo de detección está detenido hasta que el productor lo reanude.';
+      }
+    } else {
+      final horario = dispositivo.horarioDeteccion;
+      detalle = horario != null && horario.activo
+          ? 'Horario activo: ${horario.resumen}. Próximo inicio automático a las ${horario.horaInicio}.'
+          : 'Fuera del horario de monitoreo programado.';
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: fondo,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borde),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icono, color: tinta, size: 28),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  titulo,
+                  style: texto.titleSmall?.copyWith(color: tinta),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  detalle,
+                  style: texto.bodySmall?.copyWith(color: tinta),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Sin alertas activas · Puedes ver la cámara en vivo en cualquier momento.',
+                  style: texto.bodySmall?.copyWith(
+                    color: tinta.withValues(alpha: 0.85),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

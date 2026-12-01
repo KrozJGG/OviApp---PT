@@ -9,10 +9,14 @@ import {
 import {
   esquemaCambiarEstadoAlerta,
   esquemaHeartbeat,
+  esquemaHorarioDeteccion,
   esquemaListadoAlertas,
+  esquemaPausaDeteccion,
   esquemaRegionInteres,
 } from './alertas.esquemas';
 import {
+  actualizarHorarioDeteccion,
+  actualizarPausaDeteccion,
   actualizarRegionInteres,
   cambiarEstadoAlerta,
   desconectarDispositivo,
@@ -78,6 +82,24 @@ export async function eliminarRoi(req: Request, res: Response): Promise<void> {
   await eliminarRegionInteres(id, ctx.idPredio);
 
   res.status(204).end();
+}
+
+/** PUT /vigilancia/dispositivos/:id/horario - guarda el horario diario de deteccion. */
+export async function guardarHorario(req: Request, res: Response): Promise<void> {
+  const ctx = ctxDe(req);
+  const { id } = validarParams(esquemaParamId, req);
+  const datos = validarCuerpo(esquemaHorarioDeteccion, req);
+
+  res.json(await actualizarHorarioDeteccion(id, ctx.idPredio, datos));
+}
+
+/** PATCH /vigilancia/dispositivos/:id/pausa - pausa manual rapida o reanudacion. */
+export async function actualizarPausa(req: Request, res: Response): Promise<void> {
+  const ctx = ctxDe(req);
+  const { id } = validarParams(esquemaParamId, req);
+  const datos = validarCuerpo(esquemaPausaDeteccion, req);
+
+  res.json(await actualizarPausaDeteccion(id, ctx.idPredio, datos));
 }
 
 /** GET /alertas - historial de alertas del predio con filtros opcionales. */

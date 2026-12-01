@@ -221,11 +221,24 @@ class CoordinadorAlertasRealtime {
     final conteo = ConteoTiempoReal.desdeJson(mapa);
     if (conteo.idDispositivo.isEmpty) return;
 
+    final previo = _ref.read(conteoWsPorDispositivoProvider)[conteo.idDispositivo];
+    final cambioEstadoMonitoreo =
+        previo != null &&
+        (previo.estadoMonitoreo != conteo.estadoMonitoreo ||
+            previo.deteccionActiva != conteo.deteccionActiva);
+
     final actual = Map<String, ConteoTiempoReal>.of(
       _ref.read(conteoWsPorDispositivoProvider),
     );
     actual[conteo.idDispositivo] = conteo;
     _ref.read(conteoWsPorDispositivoProvider.notifier).state = actual;
+
+    if (!conteo.deteccionActiva) {
+      unawaited(_ref.read(alarmaDesaparicionProvider.notifier).detener());
+    }
+    if (cambioEstadoMonitoreo) {
+      _ref.invalidate(estadoVigilanciaProvider);
+    }
   }
 
   void _manejarEventoAlerta(

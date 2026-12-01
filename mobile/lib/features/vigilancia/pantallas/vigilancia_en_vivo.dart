@@ -11,6 +11,7 @@ import '../../../core/widgets/ovi_widgets.dart';
 import '../../auth/sesion.dart';
 import '../datos/acceso_stream.dart';
 import '../datos/alerta.dart';
+import '../datos/horario_deteccion.dart';
 import '../datos/region_interes.dart';
 import '../vigilancia_proveedores.dart';
 import '../widgets/editor_roi.dart';
@@ -304,6 +305,9 @@ class _PantallaVigilanciaEnVivoState extends ConsumerState<PantallaVigilanciaEnV
               detectadas: conteo,
               esperadas: esperadas,
               enLinea: enLinea,
+              estadoMonitoreo: dispositivo?.estadoMonitoreo ?? EstadoMonitoreo.activo,
+              horario: dispositivo?.horarioDeteccion,
+              pausadaHasta: dispositivo?.pausadaHasta,
             ),
           Expanded(
             child: Center(
@@ -345,26 +349,48 @@ class _IndicadorVivoDestacado extends StatelessWidget {
     required this.detectadas,
     required this.esperadas,
     required this.enLinea,
+    required this.estadoMonitoreo,
+    this.horario,
+    this.pausadaHasta,
   });
 
   final int? detectadas;
   final int? esperadas;
   final bool enLinea;
+  final EstadoMonitoreo estadoMonitoreo;
+  final HorarioDeteccion? horario;
+  final DateTime? pausadaHasta;
 
   @override
   Widget build(BuildContext context) {
-    final hayDatos = detectadas != null && esperadas != null;
+    final activa = estadoMonitoreo == EstadoMonitoreo.activo;
+    final hayDatos = activa && detectadas != null && esperadas != null;
     final faltantes = hayDatos ? (esperadas! - detectadas!) : 0;
     final hayDeficit = hayDatos && faltantes > 0;
 
     final Color fondo;
     final IconData icono;
     final String estadoTexto;
+    String subtitulo = 'Detectadas / Activas en rebaño';
 
     if (!enLinea) {
       fondo = const Color(0xFF334155);
       icono = Icons.signal_wifi_off_rounded;
       estadoTexto = 'Cámara sin señal';
+    } else if (estadoMonitoreo == EstadoMonitoreo.pausadoManual) {
+      fondo = const Color(0xFFB45309);
+      icono = Icons.pause_circle_filled_rounded;
+      estadoTexto = 'Detección pausada manualmente';
+      subtitulo = pausadaHasta != null
+          ? 'Pausa activa hasta las ${formatearHoraHHmm(pausadaHasta!)} · Solo visualización'
+          : 'Solo visualización en vivo · Sin alertas';
+    } else if (estadoMonitoreo == EstadoMonitoreo.fueraDeHorario) {
+      fondo = const Color(0xFF334155);
+      icono = Icons.bedtime_rounded;
+      estadoTexto = 'Monitoreo en reposo (fuera de horario)';
+      subtitulo = horario?.activo == true
+          ? 'Horario activo: ${horario!.resumen} · Solo visualización'
+          : 'Solo visualización en vivo · Sin alertas';
     } else if (!hayDatos) {
       fondo = OviColores.primaryDark;
       icono = Icons.sensors_rounded;
@@ -381,9 +407,11 @@ class _IndicadorVivoDestacado extends StatelessWidget {
       estadoTexto = 'Rebaño completo';
     }
 
-    final textoConteo = hayDatos
-        ? '$detectadas / $esperadas'
-        : (detectadas != null ? '$detectadas' : '—');
+    final textoConteo = !activa
+        ? '—'
+        : (hayDatos
+            ? '$detectadas / $esperadas'
+            : (detectadas != null ? '$detectadas' : '—'));
 
     return Container(
       width: double.infinity,
@@ -410,9 +438,9 @@ class _IndicadorVivoDestacado extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const Text(
-                  'Detectadas / Activas en rebaño',
-                  style: TextStyle(
+                Text(
+                  subtitulo,
+                  style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w500,
@@ -421,24 +449,25 @@ class _IndicadorVivoDestacado extends StatelessWidget {
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.25),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white30),
-            ),
-            child: Text(
-              textoConteo,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 26,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.5,
-                height: 1.05,
+          if (activa)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.25),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.white30),
+              ),
+              child: Text(
+                textoConteo,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                  height: 1.05,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

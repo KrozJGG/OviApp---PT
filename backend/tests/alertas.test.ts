@@ -381,12 +381,18 @@ describe('Vigilancia y conteo de ovejas (IF2-SAL / IF5-ENT)', () => {
       expect(r.status).toBe(401);
     });
 
-    it('devuelve regionInteres null cuando no hay configuracion', async () => {
+    it('devuelve regionInteres null y monitoreo activo por defecto cuando no hay configuracion', async () => {
       const r = await edge(e).get('/edge/configuracion');
       expect(r.status).toBe(200);
       expect(r.body).toEqual({
         regionInteres: null,
         regionInteresUpdatedAt: null,
+        deteccionActiva: true,
+        estadoMonitoreo: 'ACTIVO',
+        horarioDeteccion: null,
+        deteccionPausada: false,
+        pausadaHasta: null,
+        horarioDeteccionUpdatedAt: null,
       });
     });
   });
@@ -602,6 +608,112 @@ describe('Vigilancia y conteo de ovejas (IF2-SAL / IF5-ENT)', () => {
         sockProductor.close();
         sockAjeno.close();
       }
+    });
+  });
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // Horario diario de deteccion y pausa manual (Productor)
+  // ───────────────────────────────────────────────────────────────────────────
+  describe('Horario de deteccion y pausa manual', () => {
+    it('permite al Productor configurar horario diario y lo expone en /edge/configuracion y /vigilancia/estado', async () => {
+      const r = await api(e.app, e.productor.token)
+        .put(`/vigilancia/dispositivos/${e.dispositivoEdge.id}/horario`)
+        .send({ activo: true, horaInicio: '08:00', horaFin: '19:00' });
+
+      expect(r.status).toBe(200);
+      expect(r.body).toMatchObject({
+        id: e.dispositivoEdge.id,
+        horarioDeteccion: { activo: true, horaInicio: '08:00', horaFin: '19:00' },
+        deteccionPausada: false,
+      });
+
+      const cfg = await edge(e).get('/edge/configuracion');
+      expect(cfg.status).toBe(200);
+      expect(cfg.body.horarioDeteccion).toEqual({
+        activo: true,
+        horaInicio: '08:00',
+        horaFin: '19:00',
+      });
+      expect(typeof cfg.body.deteccionActiva).toBe('boolean');
+
+      const est = await api(e.app, e.productor.token).get('/vigilancia/estado');
+      expect(est.status).toBe(200);
+      expect(est.body.dispositivos[0].horarioDeteccion).toEqual({
+        activo: true,
+        horaInicio: '08:00',
+        horaFin: '19:00',
+      });
+    });
+
+    it('rechaza horario con horaInicio igual a horaFin y bloquea al Trabajador o predio ajeno', async () => {
+      const invalido = await api(e.app, e.productor.token)
+        .put(`/vigilancia/dispositivos/${e.dispositivoEdge.id}/horario`)
+        .send({ activo: true, horaInicio: '08:00', horaFin: '08:00' });
+      expect(invalido.status).toBe(400);
+
+      const trab = await api(e.app, e.trabajador.token)
+        .put(`/vigilancia/dispositivos/${e.dispositivoEdge.id}/horario`)
+        .send({ activo: true, horaInicio: '08:00', horaFin: '19:00' });
+      expect(trab.status).toBe(403);
+
+      const ajeno = await api(e.app, e.ajeno.token)
+        .put(`/vigilancia/dispositivos/${e.dispositivoEdge.id}/horario`)
+        .send({ activo: true, horaInicio: '08:00', horaFin: '19:00' });
+      expect(ajeno.status).toBe(404);
+    });
+
+    it('en pausa manual mantiene enLinea=true pero no crea alertas ni eventos de discrepancia', async () => {
+      const pausa = await api(e.app, e.productor.token)
+        .patch(`/vigilancia/dispositivos/${e.dispositivoEdge.id}/pausa`)
+        .send({ pausada: true, modo: 'INDEFINIDA' });
+
+      expect(pausa.status).toBe(200);
+      expect(pausa.body).toMatchObject({
+        estadoMonitoreo: 'PAUSADO_MANUAL',
+        deteccionActiva: false,
+        deteccionPausada: true,
+        pausadaHasta: null,
+      });
+
+      // Incluso si llegan 4 heartbeats con 0 ovejas o sin conteo, no debe alertar ni registrar discrepancia.
+      for (let i = 0; i < 4; i++) {
+        const hb = await edge(e)
+          .post('/edge/heartbeat')
+          .send({ conteoActual: 0, timestamp: HORA_LATIDO });
+        expect(hb.status).toBe(204);
+      }
+
+      const est = await api(e.app, e.productor.token).get('/vigilancia/estado');
+      expect(est.body.dispositivos[0]).toMatchObject({
+        enLinea: true,
+        estadoMonitoreo: 'PAUSADO_MANUAL',
+        deteccionActiva: false,
+      });
+
+      const alertas = await prisma.alerta.count({ where: { idPredio: e.predioA.id } });
+      const discrepancias = await prisma.eventoVigilancia.count({
+        where: { idPredio: e.predioA.id, tipo: 'DISCREPANCIA_CONTEO' },
+      });
+      expect(alertas).toBe(0);
+      expect(discrepancias).toBe(0);
+
+      // Reanudar vuelve a ACTIVO.
+      const reanudar = await api(e.app, e.productor.token)
+        .patch(`/vigilancia/dispositivos/${e.dispositivoEdge.id}/pausa`)
+        .send({ pausada: false });
+      expect(reanudar.status).toBe(200);
+      expect(reanudar.body).toMatchObject({
+        estadoMonitoreo: 'ACTIVO',
+        deteccionActiva: true,
+        deteccionPausada: false,
+      });
+    });
+
+    it('rechaza pausa manual desde Trabajador', async () => {
+      const r = await api(e.app, e.trabajador.token)
+        .patch(`/vigilancia/dispositivos/${e.dispositivoEdge.id}/pausa`)
+        .send({ pausada: true });
+      expect(r.status).toBe(403);
     });
   });
 });

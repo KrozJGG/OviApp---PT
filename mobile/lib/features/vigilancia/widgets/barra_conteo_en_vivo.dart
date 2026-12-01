@@ -6,6 +6,7 @@ import '../../../core/alertas_tiempo_real/preferencias_alertas.dart';
 import '../../../core/router/rutas.dart';
 import '../../../core/tema/ovi_colores.dart';
 import '../datos/alerta.dart';
+import '../datos/horario_deteccion.dart';
 import '../vigilancia_proveedores.dart';
 
 /// Barra fija superior que muestra en todo momento el conteo de ovejas
@@ -149,7 +150,7 @@ class BarraConteoEnVivo extends ConsumerWidget {
     final detectadas = d.ultimoConteo;
 
     if (!d.enLinea) {
-      final resumen = (detectadas != null && esperadas != null)
+      final resumen = (d.deteccionActiva && detectadas != null && esperadas != null)
           ? '$detectadas / $esperadas ovejas · Sin señal'
           : 'Cámara sin señal';
       return _EstiloBarra(
@@ -157,6 +158,30 @@ class BarraConteoEnVivo extends ConsumerWidget {
         tinta: Colors.white,
         icono: Icons.signal_wifi_off_rounded,
         textoPrincipal: resumen,
+      );
+    }
+
+    if (d.esPausadoManual) {
+      final hasta = d.pausadaHasta != null
+          ? 'Hasta ${formatearHoraHHmm(d.pausadaHasta!)}'
+          : 'Manual';
+      return _EstiloBarra(
+        fondo: const Color(0xFFB45309),
+        tinta: Colors.white,
+        icono: Icons.pause_circle_filled_rounded,
+        textoPrincipal: 'Detección pausada',
+        etiquetaSecundaria: hasta,
+      );
+    }
+
+    if (d.esFueraDeHorario) {
+      final rango = d.horarioDeteccion?.resumen;
+      return _EstiloBarra(
+        fondo: const Color(0xFF334155),
+        tinta: Colors.white,
+        icono: Icons.bedtime_rounded,
+        textoPrincipal: 'Monitoreo en reposo',
+        etiquetaSecundaria: rango ?? 'Fuera de horario',
       );
     }
 

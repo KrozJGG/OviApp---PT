@@ -28,7 +28,8 @@ from ultralytics import YOLO
 from .captura_rtsp import CapturadorRTSP
 from .cliente_api import ClienteAPI
 from .config import config, parsear_streams
-from .roi import RegionInteres, contar_en_roi, parsear_roi, recortar_frame
+from .monitoreo import EstadoConfigEdge, parsear_configuracion_edge
+from .roi import RegionInteres, contar_en_roi, recortar_frame
 
 logging.basicConfig(
     level=logging.INFO,
@@ -48,21 +49,31 @@ def _describir_roi(roi: RegionInteres | None) -> str:
     return f"{roi.tipo} ({len(roi.puntos)} vértices)"
 
 
-def _sincronizar_roi(
+def _sincronizar_configuracion(
     cliente: ClienteAPI,
-    roi_actual: RegionInteres | None,
-) -> tuple[RegionInteres | None, bool]:
-    """Consulta el backend y reporta si la ROI cambió respecto al estado actual."""
+    actual: EstadoConfigEdge,
+) -> tuple[EstadoConfigEdge, bool, bool]:
+    """
+    Consulta el backend y reporta cambios en ROI o en el estado de monitoreo.
+
+    Si el backend no responde temporalmente, conserva la ultima configuracion
+    conocida para no interrumpir la vigilancia por microcortes de red.
+    """
     ok, data = cliente.obtener_configuracion()
     if not ok:
-        return roi_actual, False
+        return actual, False, False
 
-    nueva_roi = parsear_roi(data)
-    if nueva_roi == roi_actual:
-        return roi_actual, False
+    nueva = parsear_configuracion_edge(data)
+    cambio_roi = nueva.roi != actual.roi
+    cambio_estado = (
+        nueva.deteccion_activa != actual.deteccion_activa
+        or nueva.estado_monitoreo != actual.estado_monitoreo
+    )
 
-    logger.info("ROI actualizada → %s", _describir_roi(nueva_roi))
-    return nueva_roi, True
+    if cambio_roi:
+        logger.info("ROI actualizada → %s", _describir_roi(nueva.roi))
+
+    return nueva, cambio_roi, cambio_estado
 
 
 def main() -> None:
@@ -117,16 +128,28 @@ def main() -> None:
     signal.signal(signal.SIGINT, _manejar_senal)
     signal.signal(signal.SIGTERM, _manejar_senal)
 
-    roi_actual, _ = _sincronizar_roi(cliente, None)
-    logger.info("Configuración inicial de ROI: %s", _describir_roi(roi_actual))
+    estado_edge, _, _ = _sincronizar_configuracion(cliente, EstadoConfigEdge())
+    logger.info(
+        "Configuración inicial: ROI=%s | Monitoreo=%s (activa=%s)",
+        _describir_roi(estado_edge.roi),
+        estado_edge.estado_monitoreo,
+        estado_edge.deteccion_activa,
+    )
 
     capturador = CapturadorRTSP(url_rtsp=url_rtsp, reintento_seg=_REINTENTO_STREAM_SEG)
-    capturador.iniciar()
+    if estado_edge.deteccion_activa:
+        capturador.iniciar()
+    else:
+        logger.info(
+            "Iniciando en modo reposo (%s) — inferencia YOLO pausada hasta reactivación.",
+            estado_edge.estado_monitoreo,
+        )
+        cliente.enviar_heartbeat(None)
 
     ventana: deque[int] = deque(maxlen=config.ventana_mediana)
     ahora_inicio = time.monotonic()
     proximo_heartbeat = ahora_inicio + config.heartbeat_intervalo_seg
-    proximo_sync_roi = ahora_inicio + config.roi_sync_intervalo_seg
+    proximo_sync_config = ahora_inicio + config.roi_sync_intervalo_seg
     ultimo_seq = 0
 
     logger.info("Módulo ia-engine iniciado.")
@@ -135,12 +158,62 @@ def main() -> None:
         while not detenido.is_set():
             ahora = time.monotonic()
 
-            if ahora >= proximo_sync_roi:
-                roi_actual, cambio = _sincronizar_roi(cliente, roi_actual)
-                if cambio:
+            if ahora >= proximo_sync_config:
+                anterior = estado_edge
+                estado_edge, cambio_roi, cambio_estado = _sincronizar_configuracion(
+                    cliente,
+                    anterior,
+                )
+                if cambio_roi:
                     ventana.clear()
-                proximo_sync_roi = time.monotonic() + config.roi_sync_intervalo_seg
 
+                if cambio_estado:
+                    if not estado_edge.deteccion_activa and anterior.deteccion_activa:
+                        ventana.clear()
+                        capturador.detener()
+                        logger.info(
+                            "Monitoreo en reposo (%s) — captura RTSP e inferencia YOLO pausadas.",
+                            estado_edge.estado_monitoreo,
+                        )
+                        cliente.enviar_heartbeat(None)
+                        proximo_heartbeat = time.monotonic() + config.heartbeat_intervalo_seg
+                    elif estado_edge.deteccion_activa and not anterior.deteccion_activa:
+                        ventana.clear()
+                        ultimo_seq = 0
+                        capturador.iniciar()
+                        logger.info(
+                            "Monitoreo reactivado (%s) — reanudando captura RTSP e inferencia YOLO.",
+                            estado_edge.estado_monitoreo,
+                        )
+                    elif not estado_edge.deteccion_activa:
+                        logger.info(
+                            "Motivo de reposo actualizado → %s.",
+                            estado_edge.estado_monitoreo,
+                        )
+
+                proximo_sync_config = time.monotonic() + config.roi_sync_intervalo_seg
+
+            # ── Modo reposo (fuera de horario o pausado manualmente) ──────────
+            if not estado_edge.deteccion_activa:
+                ahora_hb = time.monotonic()
+                if ahora_hb >= proximo_heartbeat:
+                    if cliente.enviar_heartbeat(None):
+                        logger.info(
+                            "[%s] Heartbeat de presencia enviado (en reposo: %s)",
+                            nombre_stream,
+                            estado_edge.estado_monitoreo,
+                        )
+                    proximo_heartbeat = time.monotonic() + config.heartbeat_intervalo_seg
+
+                espera_reposo = min(
+                    max(0.05, proximo_sync_config - time.monotonic()),
+                    max(0.05, proximo_heartbeat - time.monotonic()),
+                )
+                detenido.wait(espera_reposo)
+                continue
+
+            # ── Modo activo: captura frame e inferencia YOLO ──────────────────
+            roi_actual = estado_edge.roi
             capturado = capturador.obtener_ultimo_frame(ultimo_seq=ultimo_seq, timeout=0.5)
             if capturado is not None:
                 ultimo_seq, frame = capturado
@@ -196,7 +269,7 @@ def main() -> None:
                     espera_max = min(
                         restante,
                         max(0.0, proximo_heartbeat - time.monotonic()),
-                        max(0.0, proximo_sync_roi - time.monotonic()),
+                        max(0.0, proximo_sync_config - time.monotonic()),
                     )
                     if espera_max > 0:
                         detenido.wait(espera_max)

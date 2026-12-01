@@ -1816,6 +1816,10 @@ export const DispositivoEdgeScalarFieldEnum = {
   ultimoConteo: 'ultimoConteo',
   regionInteres: 'regionInteres',
   regionInteresUpdatedAt: 'regionInteresUpdatedAt',
+  horarioDeteccion: 'horarioDeteccion',
+  deteccionPausada: 'deteccionPausada',
+  pausadaHasta: 'pausadaHasta',
+  horarioDeteccionUpdatedAt: 'horarioDeteccionUpdatedAt',
   createdAt: 'createdAt'
 } as const
 
