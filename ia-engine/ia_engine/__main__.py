@@ -29,6 +29,7 @@ from .captura_rtsp import CapturadorRTSP
 from .cliente_api import ClienteAPI
 from .config import config, parsear_streams
 from .monitoreo import EstadoConfigEdge, parsear_configuracion_edge
+from .postproceso import filtrar_contencion
 from .roi import RegionInteres, contar_en_roi, recortar_frame
 
 logging.basicConfig(
@@ -95,16 +96,21 @@ def main() -> None:
             nombre_stream,
         )
 
-    tile_activo = config.tile_size if config.tile_size > 0 else None
+    if config.tile_size > 0:
+        logger.warning(
+            "TILE_SIZE=%d configurado, pero Ultralytics 8.4 no soporta el argumento 'tile'; "
+            "se ejecutará inferencia de fotograma completo.",
+            config.tile_size,
+        )
 
     logger.info("Stream '%s' → %s", nombre_stream, url_rtsp)
     logger.info(
-        "Modelo ONNX: %s (imgsz=%d, confianza=%.2f, iou=%.2f, tile=%s, intervalo=%.2fs)",
+        "Modelo ONNX: %s (imgsz=%d, confianza=%.2f, iou=%.2f, ios=%.2f, intervalo=%.2fs)",
         config.model_path,
         config.imgsz,
         config.confianza_minima,
         config.iou_nms,
-        tile_activo,
+        config.ios_contencion,
         config.intervalo_inferencia_seg,
     )
     logger.info(
@@ -241,23 +247,30 @@ def main() -> None:
                         iou=config.iou_nms,
                         device="cpu",
                         verbose=False,
-                        **({"tile": tile_activo} if tile_activo is not None else {}),
                     )
 
                     boxes = resultados[0].boxes if resultados else None
                     if boxes is None or len(boxes) == 0:
                         conteo_frame = 0
-                    elif roi_actual is None:
-                        conteo_frame = len(boxes)
                     else:
-                        alto_orig, ancho_orig = frame.shape[:2]
-                        conteo_frame = contar_en_roi(
-                            boxes.xywh.tolist(),
-                            ancho_orig,
-                            alto_orig,
-                            roi_actual,
-                            offset=offset,
+                        indices = filtrar_contencion(
+                            boxes.xyxy.tolist(),
+                            boxes.conf.tolist(),
+                            umbral_ios=config.ios_contencion,
                         )
+                        if roi_actual is None:
+                            conteo_frame = len(indices)
+                        else:
+                            alto_orig, ancho_orig = frame.shape[:2]
+                            xywh_todas = boxes.xywh.tolist()
+                            xywh_filtradas = [xywh_todas[i] for i in indices]
+                            conteo_frame = contar_en_roi(
+                                xywh_filtradas,
+                                ancho_orig,
+                                alto_orig,
+                                roi_actual,
+                                offset=offset,
+                            )
 
                     ventana.append(conteo_frame)
                 except Exception as e:

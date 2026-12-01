@@ -37,11 +37,17 @@ class Config(BaseSettings):
     imgsz: int = Field(default=1280, ge=320)
     """Resolución de entrada del modelo (debe coincidir con el ONNX exportado)."""
 
-    confianza_minima: float = Field(default=0.25, gt=0.0, le=1.0)
+    confianza_minima: float = Field(default=0.20, gt=0.0, le=1.0)
     """Umbral de confianza mínimo para aceptar una detección de oveja."""
 
-    iou_nms: float = Field(default=0.50, gt=0.0, le=1.0)
+    iou_nms: float = Field(default=0.45, gt=0.0, le=1.0)
     """Umbral IoU de NMS para suprimir cajas duplicadas sobre una misma oveja."""
+
+    ios_contencion: float = Field(default=0.65, gt=0.0, le=1.0)
+    """
+    Umbral IoS (Intersection over Smaller area) para suprimir cajas anidadas
+    dentro de otra detección más confiable. Usar 1.0 para desactivar.
+    """
 
     tile_size: int = Field(default=0, ge=0)
     """

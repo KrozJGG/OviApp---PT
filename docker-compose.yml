@@ -96,7 +96,7 @@ services:
       CRON_RECORDATORIOS: "0 8 * * *"
       ALERTA_HEARTBEATS_CONFIRMACION: "3"
       ALERTA_HEARTBEATS_NORMALIZACION: "2"
-      ALERTA_RENOTIFICACION_SEG: "60"
+      ALERTA_RENOTIFICACION_SEG: "20"
     depends_on:
       db:
         condition: service_healthy
@@ -121,8 +121,10 @@ services:
       RTSP_STREAMS: "rebano=rtsp://mediamtx:8554/rebano"
       MODEL_PATH: "/app/models/sheep_detection.onnx"
       IMGSZ: 1280
-      CONFIANZA_MINIMA: 0.25
-      IOU_NMS: 0.50
+      CONFIANZA_MINIMA: 0.20
+      IOU_NMS: 0.45
+      # Supresión por contención (IoS): elimina cajas anidadas sin fusionar ovejas adyacentes.
+      IOS_CONTENCION: 0.65
       # Teselado desactivado (0) al inferir a imgsz=1280 sobre fotograma completo.
       TILE_SIZE: 0
       # Salto de frames nativo en Ultralytics (2 FPS sobre 60 FPS -> ~10 muestras cada 5 s).
