@@ -28,7 +28,7 @@ class EventosRepositorio {
       'tipo': tipo,
       'fechaInicio': fechaInicio.toUtc().toIso8601String(),
       'idAnimales': idAnimales,
-      'descripcion': descripcion,
+      if (descripcion != null) 'descripcion': descripcion,
     });
     return Evento.desdeJson(json);
   }

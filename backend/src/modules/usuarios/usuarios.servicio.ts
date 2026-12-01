@@ -227,6 +227,42 @@ export async function inhabilitarUsuario(
   return actualizado;
 }
 
+/**
+ * Reinicia la contraseña de un usuario habilitado del predio y revoca sus
+ * sesiones activas para forzar el reingreso con la nueva clave.
+ */
+export async function reiniciarClaveUsuario(
+  idPredio: string,
+  id: string,
+  password: string,
+): Promise<UsuarioDto> {
+  const actual = await prisma.usuario.findFirst({
+    where: { id, idPredio },
+    select: { id: true, estado: true },
+  });
+  if (!actual) {
+    throw new ErrorNoEncontrado(MENSAJE_NO_ENCONTRADO);
+  }
+
+  if (actual.estado === 'INHABILITADO') {
+    throw new ErrorConflicto(
+      'USUARIO_INHABILITADO',
+      'No se puede reiniciar la clave de un usuario inhabilitado.',
+    );
+  }
+
+  const passwordHash = await bcrypt.hash(password, env.BCRYPT_ROUNDS);
+  const actualizado = await prisma.usuario.update({
+    where: { id },
+    data: { passwordHash },
+    select: CAMPOS_DTO,
+  });
+
+  await revocarSesionesDe(id);
+
+  return actualizado;
+}
+
 /** true si el error de Prisma es la violacion de unicidad del correo. */
 function esUnicidadEmail(e: unknown): boolean {
   if (typeof e !== 'object' || e === null) return false;

@@ -5,6 +5,7 @@ import {
   esquemaCrearUsuario,
   esquemaEditarUsuario,
   esquemaListarUsuarios,
+  esquemaReiniciarClave,
 } from './usuarios.esquemas';
 import {
   crearUsuario,
@@ -12,6 +13,7 @@ import {
   inhabilitarUsuario,
   listarUsuarios,
   obtenerUsuario,
+  reiniciarClaveUsuario,
   verificarIdentificadorInmutable,
 } from './usuarios.servicio';
 
@@ -66,4 +68,13 @@ export async function inhabilitar(req: Request, res: Response): Promise<void> {
   const { id } = validarParams(esquemaParamId, req);
 
   res.json(await inhabilitarUsuario(ctx.idPredio, ctx.idUsuario, id));
+}
+
+/** POST /usuarios/:id/reiniciar-clave */
+export async function reiniciarClave(req: Request, res: Response): Promise<void> {
+  const ctx = ctxDe(req);
+  const { id } = validarParams(esquemaParamId, req);
+  const { password } = validarCuerpo(esquemaReiniciarClave, req);
+
+  res.json(await reiniciarClaveUsuario(ctx.idPredio, id, password));
 }

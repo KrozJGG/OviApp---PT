@@ -239,14 +239,20 @@ class OviIconoSexo extends StatelessWidget {
   }
 }
 
-/// Muestra un error de la API como SnackBar, con el mensaje ya redactado.
-void mostrarMensaje(BuildContext context, String mensaje, {bool esError = false}) {
+/// Muestra un error de la API o confirmación como SnackBar, con acción opcional.
+void mostrarMensaje(
+  BuildContext context,
+  String mensaje, {
+  bool esError = false,
+  SnackBarAction? accion,
+}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         content: Text(mensaje),
         backgroundColor: esError ? OviColores.peligro : OviColores.textoPrimario,
+        action: accion,
       ),
     );
 }

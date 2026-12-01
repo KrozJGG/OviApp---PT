@@ -1,10 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oviapp/core/almacenamiento/almacen_sesion.dart';
 import 'package:oviapp/core/tema/ovi_tema.dart';
 import 'package:oviapp/features/auth/sesion.dart';
 import 'package:oviapp/features/mas/pantallas/mas.dart';
+import 'package:oviapp/features/reportes/datos/descargador_archivo.dart';
 import 'package:oviapp/features/reportes/datos/reporte.dart';
 import 'package:oviapp/features/reportes/pantallas/reportes.dart';
 import 'package:oviapp/features/reportes/reportes_proveedores.dart';
@@ -212,5 +216,47 @@ void main() {
     await tester.pumpWidget(construirMas('TRABAJADOR'));
     await tester.pumpAndSettle();
     expect(find.text('Reportes y métricas'), findsNothing);
+  });
+
+  test('guardarArchivoExportado guarda bytes y abrirArchivoExportado invoca canal nativo',
+      () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const canal = MethodChannel('cl.oviapp.oviapp/archivos');
+    MethodCall? llamadaRecibida;
+
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(canal, (call) async {
+      llamadaRecibida = call;
+      return true;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(canal, null);
+    });
+
+    final resultado = await guardarArchivoExportado(
+      bytes: Uint8List.fromList([37, 80, 68, 70]),
+      nombreArchivo: 'oviapp-test-reporte.pdf',
+      tipoMime: 'application/pdf',
+    );
+
+    expect(resultado.puedeAbrirse, isTrue);
+    expect(resultado.rutaArchivo, isNotNull);
+    final archivo = File(resultado.rutaArchivo!);
+    expect(await archivo.exists(), isTrue);
+    addTearDown(() async {
+      if (await archivo.exists()) await archivo.delete();
+    });
+
+    final abierto = await abrirArchivoExportado(
+      rutaArchivo: resultado.rutaArchivo!,
+      tipoMime: 'application/pdf',
+    );
+    expect(abierto, isTrue);
+    expect(llamadaRecibida?.method, 'abrirArchivo');
+    expect(llamadaRecibida?.arguments, {
+      'ruta': resultado.rutaArchivo,
+      'tipoMime': 'application/pdf',
+    });
   });
 }

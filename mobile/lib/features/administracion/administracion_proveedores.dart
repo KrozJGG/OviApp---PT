@@ -70,6 +70,15 @@ class UsuariosRepositorio {
     final json = await _ref.read(dioProvider).enviar('/usuarios/$id/inhabilitar');
     return Usuario.desdeJson(json);
   }
+
+  /// Reinicia la contraseña de un usuario del predio y cierra sus sesiones activas.
+  Future<Usuario> reiniciarClave(String id, {required String password}) async {
+    final json = await _ref.read(dioProvider).enviar(
+      '/usuarios/$id/reiniciar-clave',
+      cuerpo: {'password': password},
+    );
+    return Usuario.desdeJson(json);
+  }
 }
 
 final usuariosRepositorioProvider =

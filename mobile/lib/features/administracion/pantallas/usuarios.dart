@@ -127,12 +127,18 @@ class _TarjetaUsuario extends ConsumerWidget {
                   Rutas.usuarioEditar,
                   pathParameters: {'id': usuario.id},
                 ),
+              'reiniciar_clave' => _dialogoReiniciarClave(context, ref, usuario),
               _ => _confirmarInhabilitar(context, ref, usuario),
             },
             itemBuilder: (_) => [
               // RF_21 — solo se edita un usuario habilitado.
               if (usuario.estaHabilitado)
                 const PopupMenuItem(value: 'editar', child: Text('Editar')),
+              if (usuario.estaHabilitado && !esUnoMismo)
+                const PopupMenuItem(
+                  value: 'reiniciar_clave',
+                  child: Text('Reiniciar clave'),
+                ),
               // RF_22 — inhabilitar. Uno no puede quitarse el acceso a sí mismo.
               if (usuario.estaHabilitado && !esUnoMismo)
                 const PopupMenuItem(
@@ -186,5 +192,114 @@ Future<void> _confirmarInhabilitar(
     if (context.mounted) {
       mostrarMensaje(context, comoErrorApi(e).mensaje, esError: true);
     }
+  }
+}
+
+Future<void> _dialogoReiniciarClave(
+  BuildContext context,
+  WidgetRef ref,
+  Usuario usuario,
+) async {
+  final claveNueva = await showDialog<String>(
+    context: context,
+    builder: (_) => _DialogoReiniciarClave(nombreUsuario: usuario.nombre),
+  );
+
+  if (claveNueva == null || !context.mounted) return;
+
+  try {
+    await ref
+        .read(usuariosRepositorioProvider)
+        .reiniciarClave(usuario.id, password: claveNueva);
+    if (context.mounted) {
+      mostrarMensaje(
+        context,
+        'Clave de ${usuario.nombre} actualizada. Deberá iniciar sesión nuevamente.',
+      );
+    }
+  } catch (e) {
+    if (context.mounted) {
+      mostrarMensaje(context, comoErrorApi(e).mensaje, esError: true);
+    }
+  }
+}
+
+class _DialogoReiniciarClave extends StatefulWidget {
+  const _DialogoReiniciarClave({required this.nombreUsuario});
+
+  final String nombreUsuario;
+
+  @override
+  State<_DialogoReiniciarClave> createState() => _DialogoReiniciarClaveState();
+}
+
+class _DialogoReiniciarClaveState extends State<_DialogoReiniciarClave> {
+  final _formulario = GlobalKey<FormState>();
+  final _password = TextEditingController();
+  bool _verPassword = false;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _confirmar() {
+    if (!_formulario.currentState!.validate()) return;
+    Navigator.of(context).pop(_password.text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Reiniciar clave de ${widget.nombreUsuario}'),
+      content: Form(
+        key: _formulario,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Ingresa la nueva contraseña. Las sesiones activas de este usuario se cerrarán.',
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _password,
+              obscureText: !_verPassword,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: 'Nueva contraseña',
+                hintText: 'Mínimo 8 caracteres',
+                suffixIcon: IconButton(
+                  tooltip: _verPassword ? 'Ocultar' : 'Mostrar',
+                  onPressed: () => setState(() => _verPassword = !_verPassword),
+                  icon: Icon(_verPassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined),
+                ),
+              ),
+              validator: (v) {
+                final valor = v ?? '';
+                if (valor.isEmpty) return 'Escribe una contraseña.';
+                if (valor.length < 8) return 'Debe tener al menos 8 caracteres.';
+                if (valor.length > 72) return 'No puede superar los 72 caracteres.';
+                return null;
+              },
+              onFieldSubmitted: (_) => _confirmar(),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: _confirmar,
+          child: const Text('Guardar clave'),
+        ),
+      ],
+    );
   }
 }

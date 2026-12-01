@@ -69,6 +69,13 @@ export const esquemaEditarUsuario = z
 
 export type DatosEditarUsuario = z.infer<typeof esquemaEditarUsuario>;
 
+/** Reinicio de contraseña de un usuario del predio por parte del Productor. */
+export const esquemaReiniciarClave = z.object({
+  password: campoPassword,
+});
+
+export type DatosReiniciarClave = z.infer<typeof esquemaReiniciarClave>;
+
 /** Filtros del listado del predio. */
 export const esquemaListarUsuarios = esquemaPaginacion.extend({
   rol: campoRol.optional(),

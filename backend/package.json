@@ -17,6 +17,7 @@
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
+    "db:seed:reportes": "tsx prisma/seed-reportes.ts",
     "db:reset": "prisma migrate reset --force",
     "db:verificar": "tsx scripts/verificar-reglas-bd.ts",
     "test:cobertura": "vitest run --coverage"

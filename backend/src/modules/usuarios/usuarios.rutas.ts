@@ -28,3 +28,6 @@ enrutadorUsuarios.patch('/:id', soloProductor, controlador.editar);
 
 // RF_22 - Inhabilitar usuario
 enrutadorUsuarios.post('/:id/inhabilitar', soloProductor, controlador.inhabilitar);
+
+// Reiniciar clave de usuario (solo Productor)
+enrutadorUsuarios.post('/:id/reiniciar-clave', soloProductor, controlador.reiniciarClave);

@@ -100,7 +100,8 @@ class GraficoBarrasMensual extends StatelessWidget {
           const SizedBox(height: 14),
         ],
         SizedBox(
-          height: alturaBarras + 42,
+          // Barra + separadores (10) + dos textos que escalan con la fuente del sistema.
+          height: alturaBarras + 10 + MediaQuery.textScalerOf(context).scale(34),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final anchoMinimo = columnas.length * 46.0;
@@ -148,13 +149,10 @@ class _ColumnaBarra extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = columna.total;
     final proporcionTotal = maximo > 0 ? total / maximo : 0.0;
-    final alturaColumna =
-        total == 0 ? 4.0 : math.max(8.0, proporcionTotal * alturaMaxima);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
         children: [
           Text(
             '$total',
@@ -167,23 +165,25 @@ class _ColumnaBarra extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: SizedBox(
-              width: 24,
-              height: alturaColumna,
-              child: total == 0
-                  ? const ColoredBox(color: OviColores.borde)
-                  : Column(
-                      children: [
-                        for (final seg in columna.segmentos.reversed)
-                          if (seg.valor > 0)
-                            Expanded(
-                              flex: seg.valor,
-                              child: ColoredBox(color: seg.color),
-                            ),
-                      ],
+          // La barra ocupa el espacio que dejan los textos: así nunca desborda,
+          // aunque el usuario tenga el texto del sistema agrandado.
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, restriccion) {
+                final tope = math.min(alturaMaxima, restriccion.maxHeight);
+                final alturaColumna =
+                    total == 0 ? 4.0 : math.max(8.0, proporcionTotal * tope);
+                return Align(
+                  alignment: Alignment.bottomCenter,
+                  child: CustomPaint(
+                    size: Size(24, alturaColumna),
+                    painter: _BarraApiladaPainter(
+                      segmentos: columna.segmentos,
+                      total: total,
                     ),
+                  ),
+                );
+              },
             ),
           ),
           const SizedBox(height: 6),
@@ -200,6 +200,50 @@ class _ColumnaBarra extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Dibuja una barra apilada directamente en el canvas, con colores opacos.
+///
+/// El primer segmento queda abajo. Una barra sin datos se pinta con un tono
+/// visible sobre la tarjeta blanca.
+class _BarraApiladaPainter extends CustomPainter {
+  const _BarraApiladaPainter({required this.segmentos, required this.total});
+
+  final List<SegmentoBarra> segmentos;
+  final int total;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final forma = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(6),
+    );
+    canvas.save();
+    canvas.clipRRect(forma);
+
+    if (total <= 0) {
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()..color = OviColores.superficieSecundaria,
+      );
+    } else {
+      var base = size.height;
+      for (final seg in segmentos) {
+        if (seg.valor <= 0) continue;
+        final alto = size.height * seg.valor / total;
+        canvas.drawRect(
+          Rect.fromLTWH(0, base - alto, size.width, alto),
+          Paint()..color = seg.color.withValues(alpha: 1),
+        );
+        base -= alto;
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_BarraApiladaPainter anterior) =>
+      anterior.total != total || anterior.segmentos != segmentos;
 }
 
 /// Barra horizontal con etiqueta y detalle a la derecha (responsables, razas).

@@ -3,8 +3,10 @@ import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
 
+import 'resultado_descarga.dart';
+
 /// Descarga el archivo PDF o CSV directamente desde el navegador en Flutter Web.
-Future<String> guardarArchivoExportado({
+Future<ResultadoDescarga> guardarArchivoExportado({
   required Uint8List bytes,
   required String nombreArchivo,
   required String tipoMime,
@@ -19,5 +21,12 @@ Future<String> guardarArchivoExportado({
     ..download = nombreArchivo;
   enlace.click();
   web.URL.revokeObjectURL(url);
-  return 'Descarga iniciada: $nombreArchivo';
+  return ResultadoDescarga(mensaje: 'Descarga iniciada: $nombreArchivo');
 }
+
+/// En Flutter Web el navegador gestiona la apertura de descargas.
+Future<bool> abrirArchivoExportado({
+  required String rutaArchivo,
+  required String tipoMime,
+}) async =>
+    false;

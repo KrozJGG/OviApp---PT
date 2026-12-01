@@ -27,7 +27,7 @@ const fechaInicio = z.iso.datetime({
 
 export const esquemaCrearEvento = z.object({
   tipo: z.enum(TIPOS_EVENTO, 'Selecciona un tipo de evento válido.'),
-  descripcion: descripcion.optional(),
+  descripcion: descripcion.nullable().optional(),
   fechaInicio,
   idAnimales,
 });

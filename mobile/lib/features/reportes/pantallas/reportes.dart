@@ -82,7 +82,21 @@ class _PantallaReportesState extends ConsumerState<PantallaReportes> {
         tipoMime: archivo.tipoMime,
       );
       if (mounted) {
-        mostrarMensaje(context, resultado);
+        mostrarMensaje(
+          context,
+          resultado.mensaje,
+          accion: resultado.puedeAbrirse
+              ? SnackBarAction(
+                  label: 'Abrir',
+                  onPressed: () {
+                    abrirArchivoExportado(
+                      rutaArchivo: resultado.rutaArchivo!,
+                      tipoMime: resultado.tipoMime ?? archivo.tipoMime,
+                    );
+                  },
+                )
+              : null,
+        );
       }
     } catch (e) {
       if (mounted) {
